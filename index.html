@@ -227,7 +227,7 @@
                         <span id="hostSyncIndicator" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">雲端同步</span>
                     </div>
                     <p class="text-[11px] text-[#F3E5AB]/75 font-bold tracking-widest">
-                        桌際狂點・搖手機極限競速賽 ｜ <span id="hostConfigSummary" class="mono-num text-[#F3E5AB]">12 桌・30 秒</span>
+                        桌際狂點・搖手機極限競速賽 ｜ <span id="hostConfigSummary" class="mono-num text-[#F3E5AB]">12 桌 · 30 秒</span>
                     </p>
                 </div>
             </div>
@@ -244,7 +244,7 @@
                 <!-- 主題切換 -->
                 <select id="themeSelect" aria-label="賽道主題"
                     class="bg-slate-900/90 border border-[#D4AF37]/45 text-[#F3E5AB] text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none">
-                    <option value="horse">🏇 駿馬奔騰</option>
+                    <option value="horse">🐎 駿馬奔騰</option>
                     <option value="rocket">🚀 火箭升空</option>
                     <option value="feast">🍲 狂吃年菜</option>
                 </select>
@@ -447,14 +447,16 @@
             <div class="bg-black/45 border border-[#D4AF37]/30 rounded-2xl p-4">
                 <div class="flex items-center justify-between mb-2.5">
                     <span class="text-sm font-black text-[#F3E5AB]">自訂桌數 (2 ～ 24 桌)</span>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5">
                         <button id="tableMinusBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#F3E5AB] font-black">-</button>
-                        <span id="settingTableVal" class="mono-num w-10 text-center text-lg font-black text-white">12</span>
+                        <input id="settingTableInput" type="number" min="2" max="24" value="12"
+                            class="mono-num w-14 text-center text-base font-black text-white bg-black/70 border border-[#D4AF37]/50 rounded-lg py-1 focus:outline-none focus:border-[#F3E5AB]">
                         <button id="tablePlusBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#F3E5AB] font-black">+</button>
                     </div>
                 </div>
-                <div class="grid grid-cols-5 gap-1.5">
+                <div class="grid grid-cols-6 gap-1.5">
                     <button type="button" data-preset-table="6" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">6 桌</button>
+                    <button type="button" data-preset-table="8" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">8 桌</button>
                     <button type="button" data-preset-table="10" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">10 桌</button>
                     <button type="button" data-preset-table="12" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">12 桌</button>
                     <button type="button" data-preset-table="16" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">16 桌</button>
@@ -466,9 +468,10 @@
             <div class="bg-black/45 border border-[#D4AF37]/30 rounded-2xl p-4">
                 <div class="flex items-center justify-between mb-2.5">
                     <span class="text-sm font-black text-[#F3E5AB]">比賽秒數 (10 ～ 120 秒)</span>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5">
                         <button id="durMinusBtn" type="button" class="w-9 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#F3E5AB] font-black text-xs">-5s</button>
-                        <span id="settingDurVal" class="mono-num w-12 text-center text-lg font-black text-white">30</span>
+                        <input id="settingDurInput" type="number" min="10" max="120" value="30"
+                            class="mono-num w-14 text-center text-base font-black text-white bg-black/70 border border-[#D4AF37]/50 rounded-lg py-1 focus:outline-none focus:border-[#F3E5AB]">
                         <button id="durPlusBtn" type="button" class="w-9 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#F3E5AB] font-black text-xs">+5s</button>
                     </div>
                 </div>
@@ -481,7 +484,7 @@
             </div>
 
             <button id="settingsDoneBtn" type="button" class="btn-gold w-full py-3 rounded-xl font-black text-sm tracking-widest">
-                確認並同步設定
+                套用設定
             </button>
         </div>
     </div>
@@ -498,14 +501,18 @@
             <h3 class="text-lg font-black text-[#F3E5AB] mb-1">全場請用手機掃描 QR Code</h3>
             <p id="qrTableRangeHint" class="text-xs text-slate-400 mb-4">掃描後直接選擇自己的桌號（第 1 桌 ～ 第 12 桌）</p>
 
-            <div class="p-4 bg-white rounded-2xl shadow-[0_0_30px_rgba(212,175,55,0.4)] mb-4">
-                <div id="qrcodeBox" class="w-[210px] h-[210px] flex items-center justify-center"></div>
+            <div class="p-4 bg-white rounded-2xl shadow-inner mb-4 flex items-center justify-center min-h-[224px] min-w-[224px]">
+                <div id="qrcodeBox"></div>
             </div>
 
-            <div class="w-full flex gap-2">
+            <div class="w-full flex gap-2 mb-3">
                 <input id="qrUrlInput" type="text" readonly class="flex-1 bg-black/70 border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-xs text-[#F3E5AB] mono-num focus:outline-none">
                 <button id="copyQrUrlBtn" type="button" class="btn-gold px-4 py-2 rounded-xl text-xs font-black shrink-0">複製網址</button>
             </div>
+            <button id="openTestPlayerBtn" type="button"
+                class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-[#D4AF37]/45 text-[#F3E5AB] text-xs font-bold transition-colors">
+                📱 直接開新視窗測試手機端
+            </button>
         </div>
     </div>
 
@@ -577,7 +584,7 @@
         const WRITE_THROTTLE_MS = 800; // 800ms 批次寫入節流，大幅節省 100~300 人同時寫入額度
 
         const THEMES = {
-            horse:  { name: '駿馬奔騰', icon: '🏇' },
+            horse:  { name: '駿馬奔騰', icon: '🐎' },
             rocket: { name: '火箭升空', icon: '🚀' },
             feast:  { name: '狂吃年菜', icon: '🍲' }
         };
@@ -636,14 +643,18 @@
          */
         let audioCtx = null;
         function ensureAudio() {
-            if (!audioCtx) {
-                const Ctx = window.AudioContext || window.webkitAudioContext;
-                if (Ctx) audioCtx = new Ctx();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (e) {}
         }
 
-        function playTone(freq, dur, type = 'sine', vol = 0.14, slideTo = null) {
+        function playTone(freq, duration, type = 'sine', volume = 0.14, slideTo = null) {
             if (!soundEnabled) return;
             try {
                 ensureAudio();
@@ -653,14 +664,14 @@
                 const gain = audioCtx.createGain();
                 osc.type = type;
                 osc.frequency.setValueAtTime(freq, now);
-                if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+                if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
                 gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(vol, now + 0.01);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
                 osc.start(now);
-                osc.stop(now + dur + 0.02);
+                osc.stop(now + duration + 0.02);
             } catch (e) {}
         }
 
@@ -827,6 +838,8 @@
                 $('syncModeBadge').className = 'text-[11px] text-amber-400 font-medium mt-0.5';
                 $('hostSyncIndicator').textContent = '單機展示模式';
                 $('hostSyncIndicator').className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold';
+                // 單機展示模式下預設開啟模擬測試，按下開始競速即可立即看到各桌狂飆
+                setDemoBotState(true, true);
             }
         }
 
@@ -932,9 +945,9 @@
 
             // 同步 UI 文字與下拉選單
             if ($('themeSelect').value !== roomState.theme) $('themeSelect').value = roomState.theme;
-            $('hostConfigSummary').textContent = `${roomState.tableCount} 桌・${roomState.duration} 秒`;
+            $('hostConfigSummary').textContent = `${roomState.tableCount} 桌 · ${roomState.duration} 秒`;
             $('playerSelectHint').textContent = `目前開放 第 1 桌 ～ 第 ${roomState.tableCount} 桌，同桌分數即時加總！`;
-            $('lobbyRaceMeta').textContent = `${roomState.tableCount} 桌・限時 ${roomState.duration} 秒`;
+            $('lobbyRaceMeta').textContent = `${roomState.tableCount} 桌 · 限時 ${roomState.duration} 秒`;
 
             // 若桌數變更，動態重建賽道或手機選桌按鈕
             if (roomState.tableCount !== prevTableCount) {
@@ -952,8 +965,8 @@
                 }
             }
 
-            // 若秒數變更且在等待中，更新顯示
-            if (roomState.duration !== prevDuration && roomState.status === 'waiting') {
+            // 若秒數變更且在等待中，立刻更新中央倒數計時器
+            if (roomState.status === 'waiting') {
                 $('hostTimerDisplay').textContent = roomState.duration.toFixed(1);
                 $('playerTimerDisplay').textContent = roomState.duration.toFixed(1);
             }
@@ -974,7 +987,7 @@
                 $('hostTimerDisplay').textContent = roomState.duration.toFixed(1);
                 if (currentRole === 'player' && selectedTable) showPlayerStep('lobby');
             } else if (roomState.status === 'countdown' || roomState.status === 'racing') {
-                if (prevStatus !== 'countdown' && prevStatus !== 'racing') {
+                if (prevStatus !== 'countdown' && prevStatus !== 'racing' || roomState.roundId !== prevRound) {
                     lastCountdownSec = -1;
                     lastRushSec = -1;
                     startRaceLoop();
@@ -1021,8 +1034,15 @@
                     // 正式競速階段
                     if (lastCountdownSec !== 0) {
                         lastCountdownSec = 0;
-                        $('countdownOverlay').classList.add('hidden');
+                        const numEl = $('countdownNumber');
+                        numEl.textContent = 'GO!';
+                        numEl.classList.remove('animate-countdown');
+                        void numEl.offsetWidth;
+                        numEl.classList.add('animate-countdown');
                         SFX.goHorn();
+                        setTimeout(() => {
+                            $('countdownOverlay').classList.add('hidden');
+                        }, 550);
                         if (currentRole === 'host' && demoBotEnabled) startDemoBot();
                     }
 
@@ -1105,7 +1125,8 @@
             for (let i = 1; i <= n; i++) {
                 const row = document.createElement('div');
                 row.id = `lane_${i}`;
-                row.className = `gold-card rounded-xl ${compact ? 'px-2.5 gap-2' : 'px-3 gap-3'} flex items-center relative overflow-hidden`;
+                row.title = `點擊可手動為第 ${i} 桌加分測試`;
+                row.className = `gold-card rounded-xl ${compact ? 'px-2.5 gap-2' : 'px-3 gap-3'} flex items-center relative overflow-hidden cursor-pointer hover:border-[#F3E5AB]/70 transition-colors`;
                 row.innerHTML = `
                     <div class="${compact ? 'w-14' : 'w-20'} shrink-0 flex items-center gap-1">
                         <span id="medal_${i}" class="${compact ? 'text-xs' : 'text-sm'} w-5 text-center"></span>
@@ -1116,13 +1137,24 @@
                     </div>
                     <div class="flex-1 ${compact ? 'h-4' : 'h-5 sm:h-6'} bg-black/65 rounded-full border border-[#D4AF37]/25 relative overflow-visible flex items-center">
                         <div id="bar_${i}" class="gold-progress-bar h-full rounded-full relative" style="width: 3%;">
-                            <span id="icon_${i}" class="absolute -right-2.5 top-1/2 -translate-y-1/2 ${compact ? 'text-base' : 'text-xl sm:text-2xl'} leading-none select-none">🏇</span>
+                            <span id="icon_${i}" class="absolute -right-2.5 top-1/2 -translate-y-1/2 ${compact ? 'text-base' : 'text-xl sm:text-2xl'} leading-none select-none">🐎</span>
                         </div>
                     </div>
                     <div id="score_${i}" class="mono-num ${compact ? 'w-12 text-xs' : 'w-16 sm:w-20 text-sm sm:text-base'} text-right font-black text-gold-metallic shrink-0">
                         0
                     </div>
                 `;
+                // 大螢幕上可直接點擊任一桌賽道手動加分測試
+                row.addEventListener('click', () => {
+                    if (roomState.status === 'racing' || (roomState.status === 'countdown' && Date.now() >= roomState.startTime)) {
+                        localDemoScores[i] = (localDemoScores[i] || 0) + 5;
+                        if (!aggregatedTables[i]) aggregatedTables[i] = { tableNum: i, score: 0, players: 1 };
+                        aggregatedTables[i].score += 5;
+                        aggregatedTables[i].players = Math.max(1, aggregatedTables[i].players);
+                        SFX.tap();
+                        renderHostTracks();
+                    }
+                });
                 container.appendChild(row);
             }
         }
@@ -1145,41 +1177,71 @@
             ranked.forEach((t, idx) => { rankMap[t.tableNum] = idx + 1; });
 
             for (let i = 1; i <= roomState.tableCount; i++) {
-                const t = aggregatedTables[i] || { tableNum: i, score: 0, players: 0 };
-                const rank = rankMap[i];
-                const pct = Math.min(96, Math.max(3, (t.score / leaderScore) * 94));
-
-                const medalEl = $(`medal_${i}`);
-                if (!medalEl) continue;
-                if (t.score > 0 && rank === 1) medalEl.textContent = '👑';
-                else if (t.score > 0 && rank === 2) medalEl.textContent = '🥈';
-                else if (t.score > 0 && rank === 3) medalEl.textContent = '🥉';
-                else medalEl.textContent = `#${rank}`;
-
-                $(`players_${i}`).textContent = t.players;
-                $(`score_${i}`).textContent = t.score.toLocaleString();
+                const data = aggregatedTables[i] || { tableNum: i, score: 0, players: 0 };
+                const rank = rankMap[i] || i;
+                const pct = Math.min(96, Math.max(3, (data.score / leaderScore) * 94));
 
                 const barEl = $(`bar_${i}`);
-                barEl.style.width = `${pct}%`;
-                barEl.className = (t.score > 0 && rank === 1)
-                    ? 'gold-progress-bar gold-progress-bar-leader h-full rounded-full relative'
-                    : 'gold-progress-bar h-full rounded-full relative';
-
                 const iconEl = $(`icon_${i}`);
+                const scoreEl = $(`score_${i}`);
+                const playersEl = $(`players_${i}`);
+                const medalEl = $(`medal_${i}`);
+                const laneEl = $(`lane_${i}`);
+                if (!barEl) continue;
+
+                barEl.style.width = `${pct}%`;
+                barEl.className = `gold-progress-bar h-full rounded-full relative ${rank === 1 && data.score > 0 ? 'gold-progress-bar-leader' : ''}`;
                 iconEl.textContent = themeObj.icon;
-                iconEl.classList.toggle('racing-icon', isRacing);
+                iconEl.classList.toggle('racing-icon', isRacing && data.score > 0);
+                scoreEl.textContent = data.score.toLocaleString();
+                if (playersEl) playersEl.textContent = data.players;
+
+                if (data.score === 0) {
+                    medalEl.textContent = `#${i}`;
+                    medalEl.className = 'text-xs w-5 text-center text-slate-500 mono-num font-bold';
+                } else if (rank === 1) {
+                    medalEl.textContent = '👑';
+                    medalEl.className = 'text-sm w-5 text-center';
+                } else if (rank === 2) {
+                    medalEl.textContent = '🥈';
+                    medalEl.className = 'text-sm w-5 text-center';
+                } else if (rank === 3) {
+                    medalEl.textContent = '🥉';
+                    medalEl.className = 'text-sm w-5 text-center';
+                } else {
+                    medalEl.textContent = `#${rank}`;
+                    medalEl.className = 'text-xs w-5 text-center text-slate-400 mono-num font-bold';
+                }
+
+                if (laneEl) {
+                    laneEl.style.borderColor = (rank === 1 && data.score > 0) ? 'rgba(243, 229, 171, 0.85)' : 'rgba(212, 175, 55, 0.34)';
+                }
             }
         }
 
+        // 統一狀態更新入口：絕不提前覆寫 roomState，確保 handleRoomStateUpdate 能正確偵測變更並重繪 DOM
         async function pushHostConfig(patch) {
-            roomState = { ...roomState, ...patch };
+            handleRoomStateUpdate(patch);
             if (useCloudSync && currentUser) {
                 await setDoc(getRoomDocRef(currentRoomId), {
                     ...patch,
                     updatedAt: serverTimestamp()
                 }, { merge: true }).catch(() => {});
-            } else {
-                handleRoomStateUpdate(patch);
+            }
+        }
+
+        function setDemoBotState(enabled, silent = false) {
+            demoBotEnabled = enabled;
+            $('demoBotDot').className = demoBotEnabled ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'w-2 h-2 rounded-full bg-slate-500';
+            $('demoBotBtn').classList.toggle('border-emerald-400', demoBotEnabled);
+            $('demoBotBtn').classList.toggle('text-emerald-300', demoBotEnabled);
+            if (!demoBotEnabled) {
+                stopDemoBot();
+            } else if (roomState.status === 'racing' || (roomState.status === 'countdown' && Date.now() >= roomState.startTime)) {
+                startDemoBot();
+            }
+            if (!silent) {
+                showToast(demoBotEnabled ? `🤖 已開啟 ${roomState.tableCount} 桌模擬測試` : '🤖 已關閉模擬測試');
             }
         }
 
@@ -1466,7 +1528,7 @@
 
         function openQrModal() {
             const baseUrl = window.location.href.split('?')[0];
-            const joinUrl = `${baseUrl}?mode=player&room=${encodeURIComponent(currentRoomId)}`;
+            const joinUrl = `${baseUrl}?role=player&room=${encodeURIComponent(currentRoomId)}`;
             $('qrUrlInput').value = joinUrl;
             $('qrTableRangeHint').textContent = `掃描後直接選擇自己的桌號（第 1 桌 ～ 第 ${roomState.tableCount} 桌）`;
             const box = $('qrcodeBox');
@@ -1491,21 +1553,29 @@
         // 設定彈窗同步邏輯
         let draftTables = 12;
         let draftDuration = 30;
+        function syncSettingsInputs() {
+            $('settingTableInput').value = draftTables;
+            $('settingDurInput').value = draftDuration;
+        }
         function openSettingsModal() {
             draftTables = roomState.tableCount;
             draftDuration = roomState.duration;
-            $('settingTableVal').textContent = draftTables;
-            $('settingDurVal').textContent = draftDuration;
+            syncSettingsInputs();
             $('settingsModal').classList.remove('hidden');
         }
 
         async function applySettings() {
+            const parsedTables = parseInt($('settingTableInput').value, 10);
+            const parsedDur = parseInt($('settingDurInput').value, 10);
+            draftTables = Math.max(MIN_TABLES, Math.min(MAX_TABLES, isNaN(parsedTables) ? roomState.tableCount : parsedTables));
+            draftDuration = Math.max(MIN_DURATION, Math.min(MAX_DURATION, isNaN(parsedDur) ? roomState.duration : parsedDur));
+
             $('settingsModal').classList.add('hidden');
             await pushHostConfig({
                 tableCount: draftTables,
                 duration: draftDuration
             });
-            showToast(`✅ 已同步設定：${draftTables} 桌・${draftDuration} 秒`);
+            showToast(`✅ 已套用：${draftTables} 桌 · ${draftDuration} 秒`);
         }
 
         /**
@@ -1533,31 +1603,31 @@
             $('settingsCloseBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
             $('settingsDoneBtn').addEventListener('click', applySettings);
             $('tableMinusBtn').addEventListener('click', () => {
-                draftTables = Math.max(MIN_TABLES, draftTables - 1);
-                $('settingTableVal').textContent = draftTables;
+                draftTables = Math.max(MIN_TABLES, (parseInt($('settingTableInput').value, 10) || draftTables) - 1);
+                syncSettingsInputs();
             });
             $('tablePlusBtn').addEventListener('click', () => {
-                draftTables = Math.min(MAX_TABLES, draftTables + 1);
-                $('settingTableVal').textContent = draftTables;
+                draftTables = Math.min(MAX_TABLES, (parseInt($('settingTableInput').value, 10) || draftTables) + 1);
+                syncSettingsInputs();
             });
             document.querySelectorAll('.preset-table-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     draftTables = Number(btn.dataset.presetTable);
-                    $('settingTableVal').textContent = draftTables;
+                    syncSettingsInputs();
                 });
             });
             $('durMinusBtn').addEventListener('click', () => {
-                draftDuration = Math.max(MIN_DURATION, draftDuration - 5);
-                $('settingDurVal').textContent = draftDuration;
+                draftDuration = Math.max(MIN_DURATION, (parseInt($('settingDurInput').value, 10) || draftDuration) - 5);
+                syncSettingsInputs();
             });
             $('durPlusBtn').addEventListener('click', () => {
-                draftDuration = Math.min(MAX_DURATION, draftDuration + 5);
-                $('settingDurVal').textContent = draftDuration;
+                draftDuration = Math.min(MAX_DURATION, (parseInt($('settingDurInput').value, 10) || draftDuration) + 5);
+                syncSettingsInputs();
             });
             document.querySelectorAll('.preset-dur-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     draftDuration = Number(btn.dataset.presetDur);
-                    $('settingDurVal').textContent = draftDuration;
+                    syncSettingsInputs();
                 });
             });
 
@@ -1566,16 +1636,13 @@
             $('qrCloseBtn').addEventListener('click', () => $('qrModal').classList.add('hidden'));
             $('qrModal').addEventListener('click', (e) => { if (e.target === $('qrModal')) $('qrModal').classList.add('hidden'); });
             $('copyQrUrlBtn').addEventListener('click', () => copyText($('qrUrlInput').value));
+            $('openTestPlayerBtn').addEventListener('click', () => {
+                window.open($('qrUrlInput').value, '_blank', 'noopener,noreferrer');
+            });
 
             // 模擬測試開關
             $('demoBotBtn').addEventListener('click', () => {
-                demoBotEnabled = !demoBotEnabled;
-                $('demoBotDot').className = demoBotEnabled ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'w-2 h-2 rounded-full bg-slate-500';
-                $('demoBotBtn').classList.toggle('border-emerald-400', demoBotEnabled);
-                $('demoBotBtn').classList.toggle('text-emerald-300', demoBotEnabled);
-                if (!demoBotEnabled) stopDemoBot();
-                else if (roomState.status === 'racing' || (roomState.status === 'countdown' && Date.now() >= roomState.startTime)) startDemoBot();
-                showToast(demoBotEnabled ? `🤖 已開啟 ${roomState.tableCount} 桌模擬測試` : '🤖 已關閉模擬測試');
+                setDemoBotState(!demoBotEnabled, false);
             });
 
             // 開始 / 重置 / 頒獎台
