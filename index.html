@@ -308,6 +308,11 @@
                     class="px-2.5 py-2 rounded-xl bg-slate-900/90 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-bold">
                     🔊
                 </button>
+                <!-- 背景音樂 (BGM) 開關 (僅大螢幕播放，零手機流量) -->
+                <button id="hostBgmBtn" type="button" aria-label="切換背景音樂" title="切換熱血背景音樂 (BGM)"
+                    class="px-2.5 py-2 rounded-xl bg-slate-900/90 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-bold">
+                    🎵 BGM
+                </button>
             </div>
         </header>
 
@@ -665,7 +670,7 @@
         let currentRoomId = 'VIP888';
         let selectedTable = null;
         let soundEnabled = true;
-
+        let bgmEnabled = true; // 大螢幕競速背景音樂開關
         // 主控端密碼解鎖狀態 (僅於當前瀏覽器分頁記憶，預設唯讀鎖定)
         let isHostUnlocked = false;
         try {
@@ -772,71 +777,98 @@
                 setTimeout(() => playTone(880, 0.22, 'triangle', 0.16), 90);
             },
             fanfare: () => {
-                [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
-                    setTimeout(() => playTone(f, 0.38, 'triangle', 0.16), idx * 85);
+                // 尾牙頒獎典禮強化版勝利號角 (和弦琶音 + 銅管尾音)
+                const fanfareNotes = [
+                    { f: 523.25, d: 0.18, t: 0,    type: 'triangle', v: 0.18 },
+                    { f: 659.25, d: 0.18, t: 90,   type: 'triangle', v: 0.18 },
+                    { f: 783.99, d: 0.18, t: 180,  type: 'triangle', v: 0.19 },
+                    { f: 1046.5, d: 0.48, t: 270,  type: 'sawtooth', v: 0.12 },
+                    { f: 1046.5, d: 0.52, t: 270,  type: 'triangle', v: 0.20 },
+                    { f: 880.0,  d: 0.16, t: 540,  type: 'triangle', v: 0.16 },
+                    { f: 1046.5, d: 0.16, t: 680,  type: 'triangle', v: 0.18 },
+                    { f: 1318.5, d: 0.85, t: 820,  type: 'triangle', v: 0.22 },
+                    { f: 1567.98, d: 0.85, t: 820, type: 'sine',     v: 0.14 }
+                ];
+                fanfareNotes.forEach((n) => {
+                    setTimeout(() => playTone(n.f, n.d, n.type, n.v), n.t);
                 });
             }
         };
 
         /**
          * =====================================================================
-         * 1B. 主控端密碼鎖驗證引擎 (唯讀觀戰 vs 主控解鎖)
+         * 1A. 零外部音檔競速背景音樂引擎 (Web Audio Synth BGM)
+         * 僅於大螢幕主控端競速階段播放，最後 5 秒自動加速炒熱氣氛。
          * =====================================================================
          */
-        function updateHostLockUI() {
-            const lockBtn = $('hostLockBtn');
-            if (!lockBtn) return;
+        let bgmTimer = null;
+        let bgmStep = 0;
 
-            if (isHostUnlocked) {
-                lockBtn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span><span>🔓 主控已解鎖 (點此上鎖)</span>`;
-                lockBtn.className = 'px-3 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-400/60 text-emerald-200 text-xs font-black flex items-center gap-1.5 transition-all';
-            } else {
-                lockBtn.innerHTML = `<span>🔒 唯讀觀戰 (點此解鎖)</span>`;
-                lockBtn.className = 'px-3 py-2 rounded-xl bg-amber-950/60 hover:bg-amber-900/60 border border-[#D4AF37]/70 text-[#F3E5AB] text-xs font-black flex items-center gap-1 transition-all';
-            }
+        function playBgmPulse(isRush) {
+            if (!bgmEnabled || !soundEnabled || currentRole !== 'host') return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
 
-            // 未解鎖時讓受保護的操作按鈕略微降暗並加上提示，點擊時自動彈出密碼框
-            document.querySelectorAll('.host-protected-ctrl').forEach((el) => {
-                el.classList.toggle('opacity-70', !isHostUnlocked);
-                el.title = isHostUnlocked ? '' : '🔒 需輸入主控密碼解鎖後才可操作';
-            });
+                // 1. 低音 Kick / Pulse
+                const bassNotes = [110, 110, 146.83, 164.81];
+                const bassFreq = bassNotes[Math.floor(bgmStep / 2) % bassNotes.length];
+                const bassOsc = audioCtx.createOscillator();
+                const bassGain = audioCtx.createGain();
+                bassOsc.type = 'sine';
+                bassOsc.frequency.setValueAtTime(bassFreq * 1.35, now);
+                bassOsc.frequency.exponentialRampToValueAtTime(bassFreq * 0.5, now + 0.14);
+                bassGain.gain.setValueAtTime(0.001, now);
+                bassGain.gain.linearRampToValueAtTime(isRush ? 0.16 : 0.11, now + 0.01);
+                bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                bassOsc.connect(bassGain);
+                bassGain.connect(audioCtx.destination);
+                bassOsc.start(now);
+                bassOsc.stop(now + 0.18);
+
+                // 2. 金色琶音 Synth Arp
+                const arpScale = isRush
+                    ? [523.25, 659.25, 783.99, 1046.5, 880.0, 1046.5, 1174.66, 1318.5]
+                    : [440.0, 523.25, 659.25, 783.99, 587.33, 659.25, 783.99, 880.0];
+                const arpFreq = arpScale[bgmStep % arpScale.length];
+                const arpOsc = audioCtx.createOscillator();
+                const arpGain = audioCtx.createGain();
+                arpOsc.type = 'triangle';
+                arpOsc.frequency.setValueAtTime(arpFreq, now);
+                arpGain.gain.setValueAtTime(0.001, now);
+                arpGain.gain.linearRampToValueAtTime(isRush ? 0.075 : 0.05, now + 0.015);
+                arpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                arpOsc.connect(arpGain);
+                arpGain.connect(audioCtx.destination);
+                arpOsc.start(now);
+                arpOsc.stop(now + 0.17);
+
+                bgmStep++;
+            } catch (e) {}
         }
 
-        function openPinModal(onSuccessCallback = null) {
-            pendingHostAction = onSuccessCallback;
-            $('pinInput').value = '';
-            $('pinErrorMsg').classList.add('opacity-0');
-            $('pinModal').classList.remove('hidden');
-            setTimeout(() => $('pinInput').focus(), 60);
+        function startRaceBgm() {
+            stopRaceBgm();
+            if (!bgmEnabled || !soundEnabled || currentRole !== 'host') return;
+            bgmStep = 0;
+            const scheduleNext = () => {
+                const now = Date.now();
+                const remainSec = roomState.startTime
+                    ? Math.max(0, roomState.duration - (now - roomState.startTime) / 1000)
+                    : roomState.duration;
+                const isRush = remainSec <= 5.0;
+                playBgmPulse(isRush);
+                const intervalMs = isRush ? 145 : 210;
+                bgmTimer = setTimeout(scheduleNext, intervalMs);
+            };
+            scheduleNext();
         }
 
-        function closePinModal() {
-            pendingHostAction = null;
-            $('pinModal').classList.add('hidden');
-        }
-
-        function submitPinVerify() {
-            const val = ($('pinInput').value || '').trim();
-            if (val === HOST_ADMIN_PIN) {
-                isHostUnlocked = true;
-                try { sessionStorage.setItem('banquet_host_unlocked', '1'); } catch (e) {}
-                updateHostLockUI();
-                SFX.unlockChime();
-                showToast('🔓 主控權限已解鎖！');
-                const actionToRun = pendingHostAction;
-                closePinModal();
-                // 解鎖後確保房間文件存在，並立即執行剛剛點擊的動作
-                ensureRoomDoc(currentRoomId).then(() => {
-                    if (typeof actionToRun === 'function') actionToRun();
-                });
-            } else {
-                SFX.errorBuzz();
-                $('pinErrorMsg').classList.remove('opacity-0');
-                const card = $('pinModalCard');
-                card.classList.remove('animate-pin-shake');
-                void card.offsetWidth;
-                card.classList.add('animate-pin-shake');
-                $('pinInput').select();
+        function stopRaceBgm() {
+            if (bgmTimer) {
+                clearTimeout(bgmTimer);
+                bgmTimer = null;
             }
         }
 
@@ -846,6 +878,77 @@
             if (demoBotEnabled) setDemoBotState(false, true);
             updateHostLockUI();
             showToast('🔒 已上鎖切換為「唯讀觀戰模式」');
+        }
+
+        function updateHostLockUI() {
+            const lockBtn = $('hostLockBtn');
+            if (lockBtn) {
+                lockBtn.innerHTML = isHostUnlocked
+                    ? '<span>🔓 主控已解鎖 (點此上鎖)</span>'
+                    : '<span>🔒 唯讀觀戰 (點此解鎖)</span>';
+                lockBtn.className = isHostUnlocked
+                    ? 'px-3 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-400/70 text-emerald-200 text-xs font-black flex items-center gap-1 transition-all'
+                    : 'px-3 py-2 rounded-xl bg-amber-950/60 hover:bg-amber-900/60 border border-[#D4AF37]/70 text-[#F3E5AB] text-xs font-black flex items-center gap-1 transition-all';
+            }
+
+            document.querySelectorAll('.host-protected-ctrl').forEach((el) => {
+                el.classList.toggle('opacity-55', !isHostUnlocked);
+            });
+
+            if (currentRole === 'host') {
+                renderHostTracks();
+            }
+        }
+
+        function openPinModal(actionFn = null) {
+            pendingHostAction = typeof actionFn === 'function' ? actionFn : null;
+            const errEl = $('pinErrorMsg');
+            if (errEl) errEl.classList.add('opacity-0');
+            const inputEl = $('pinInput');
+            if (inputEl) {
+                inputEl.value = '';
+            }
+            $('pinModal').classList.remove('hidden');
+            setTimeout(() => {
+                if (inputEl) inputEl.focus();
+            }, 40);
+        }
+
+        function closePinModal() {
+            pendingHostAction = null;
+            $('pinModal').classList.add('hidden');
+        }
+
+        function submitPinVerify() {
+            const inputEl = $('pinInput');
+            const errEl = $('pinErrorMsg');
+            const cardEl = $('pinModalCard');
+            const entered = (inputEl?.value || '').trim();
+
+            if (entered === HOST_ADMIN_PIN) {
+                isHostUnlocked = true;
+                try { sessionStorage.setItem('banquet_host_unlocked', '1'); } catch (e) {}
+                const actionToRun = pendingHostAction;
+                closePinModal();
+                updateHostLockUI();
+                SFX.unlockChime();
+                showToast('🔓 主控端已解鎖');
+                if (typeof actionToRun === 'function') {
+                    actionToRun();
+                }
+            } else {
+                SFX.errorBuzz();
+                if (errEl) errEl.classList.remove('opacity-0');
+                if (cardEl) {
+                    cardEl.classList.remove('animate-pin-shake');
+                    void cardEl.offsetWidth;
+                    cardEl.classList.add('animate-pin-shake');
+                }
+                if (inputEl) {
+                    inputEl.value = '';
+                    inputEl.focus();
+                }
+            }
         }
 
         function requireHostAuth(actionFn) {
@@ -1258,6 +1361,7 @@
                         void numEl.offsetWidth;
                         numEl.classList.add('animate-countdown');
                         SFX.goHorn();
+                        startRaceBgm();
                         setTimeout(() => {
                             $('countdownOverlay').classList.add('hidden');
                         }, 550);
@@ -1308,6 +1412,7 @@
                 raceLoopId = null;
             }
             stopDemoBot();
+            stopRaceBgm();
         }
 
         /**
@@ -2131,10 +2236,27 @@
                 soundEnabled = !soundEnabled;
                 $('hostSoundBtn').textContent = soundEnabled ? '🔊' : '🔇';
                 $('playerSoundBtn').textContent = soundEnabled ? '🔊 音效' : '🔇 靜音';
+                if (!soundEnabled) stopRaceBgm();
+                else if (roomState.status === 'racing' || (roomState.status === 'countdown' && Date.now() >= roomState.startTime)) {
+                    startRaceBgm();
+                }
                 showToast(soundEnabled ? '🔊 已開啟音效' : '🔇 已靜音');
             };
             $('hostSoundBtn').addEventListener('click', toggleSound);
             $('playerSoundBtn').addEventListener('click', toggleSound);
+
+            // 背景音樂 (BGM) 獨立開關
+            $('hostBgmBtn').addEventListener('click', () => {
+                bgmEnabled = !bgmEnabled;
+                $('hostBgmBtn').textContent = bgmEnabled ? '🎵 BGM' : '🎵 關BGM';
+                $('hostBgmBtn').classList.toggle('opacity-60', !bgmEnabled);
+                if (!bgmEnabled) {
+                    stopRaceBgm();
+                } else if (roomState.status === 'racing' || (roomState.status === 'countdown' && Date.now() >= roomState.startTime)) {
+                    startRaceBgm();
+                }
+                showToast(bgmEnabled ? '🎵 已開啟背景音樂' : '🎵 已關閉背景音樂');
+            });
 
             // 手機參戰端按鈕
             $('enableShakeBtn').addEventListener('click', requestShakePermission);
