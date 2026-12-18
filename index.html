@@ -313,6 +313,11 @@
                     class="px-2.5 py-2 rounded-xl bg-slate-900/90 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-bold">
                     🎵 BGM
                 </button>
+                <!-- 人聲加油與歡呼聲開關 (僅大螢幕播放，零手機流量) -->
+                <button id="hostCheerBtn" type="button" aria-label="切換人聲加油與歡呼" title="切換人聲喊加油與歡呼聲"
+                    class="px-2.5 py-2 rounded-xl bg-slate-900/90 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-bold">
+                    📣 歡呼
+                </button>
             </div>
         </header>
 
@@ -671,6 +676,7 @@
         let selectedTable = null;
         let soundEnabled = true;
         let bgmEnabled = true; // 大螢幕競速背景音樂開關
+        let cheerEnabled = true; // 大螢幕人聲加油與歡呼聲開關
         // 主控端密碼解鎖狀態 (僅於當前瀏覽器分頁記憶，預設唯讀鎖定)
         let isHostUnlocked = false;
         try {
@@ -792,57 +798,176 @@
                 fanfareNotes.forEach((n) => {
                     setTimeout(() => playTone(n.f, n.d, n.type, n.v), n.t);
                 });
+                // 同步觸發會場歡呼與掌聲
+                CheerSFX.crowdRoar(2.4);
+                setTimeout(() => CheerSFX.speak('恭喜冠軍！全場歡呼！'), 350);
             }
         };
 
         /**
          * =====================================================================
-         * 1A. 零外部音檔競速背景音樂引擎 (Web Audio Synth BGM)
-         * 僅於大螢幕主控端競速階段播放，最後 5 秒自動加速炒熱氣氛。
+         * 1B. 人聲喊加油 (Web Speech API) 與合成會場歡呼聲引擎
+         * 僅於大螢幕主控端播放，零外部音檔、零手機流量。
          * =====================================================================
          */
+        let lastCheerLeaderTable = 0;
+        let lastCheerTime = 0;
+        let cheerMidTriggered = false;
+
+        function createNoiseBuffer(seconds) {
+            if (!audioCtx) return null;
+            const length = Math.max(1, Math.floor(audioCtx.sampleRate * seconds));
+            const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            return buffer;
+        }
+
+        const CheerSFX = {
+            speak(text, rate = 1.15, pitch = 1.12) {
+                if (!cheerEnabled || !soundEnabled || currentRole !== 'host') return;
+                try {
+                    if (typeof window.speechSynthesis === 'undefined') return;
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'zh-TW';
+                    utter.rate = rate;
+                    utter.pitch = pitch;
+                    utter.volume = 0.95;
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {}
+            },
+            crowdRoar(durationSec = 1.6) {
+                if (!cheerEnabled || !soundEnabled || currentRole !== 'host') return;
+                try {
+                    ensureAudio();
+                    if (!audioCtx) return;
+                    const buffer = createNoiseBuffer(durationSec);
+                    if (!buffer) return;
+                    const now = audioCtx.currentTime;
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = buffer;
+
+                    const bpFilter = audioCtx.createBiquadFilter();
+                    bpFilter.type = 'bandpass';
+                    bpFilter.frequency.setValueAtTime(1150, now);
+                    bpFilter.Q.setValueAtTime(0.65, now);
+
+                    const gain = audioCtx.createGain();
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.18, now + Math.min(0.25, durationSec * 0.25));
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+                    src.connect(bpFilter);
+                    bpFilter.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    src.start(now);
+                    src.stop(now + durationSec + 0.05);
+                } catch (e) {}
+            }
+        };
+
         let bgmTimer = null;
         let bgmStep = 0;
+        let bgmNoiseBuffer = null;
 
-        function playBgmPulse(isRush) {
+        const BGM_CHORDS = [
+            { root: 130.81, arp: [261.63, 329.63, 392.00, 523.25] }, // C
+            { root: 164.81, arp: [329.63, 392.00, 493.88, 659.25] }, // Em
+            { root: 174.61, arp: [349.23, 440.00, 523.25, 698.46] }, // F
+            { root: 196.00, arp: [392.00, 493.88, 587.33, 783.99] }  // G
+        ];
+
+        function playBgmPulse(isRush = false) {
             if (!bgmEnabled || !soundEnabled || currentRole !== 'host') return;
             try {
                 ensureAudio();
                 if (!audioCtx) return;
-                const now = audioCtx.currentTime;
 
-                // 1. 低音 Kick / Pulse
-                const bassNotes = [110, 110, 146.83, 164.81];
-                const bassFreq = bassNotes[Math.floor(bgmStep / 2) % bassNotes.length];
+                if (!bgmNoiseBuffer) {
+                    bgmNoiseBuffer = createNoiseBuffer(0.12);
+                }
+
+                const now = audioCtx.currentTime;
+                const chord = BGM_CHORDS[Math.floor(bgmStep / 8) % BGM_CHORDS.length];
+                const stepInBar = bgmStep % 8;
+                const pitchBoost = isRush ? 1.05946 : 1.0; // 最後 5 秒半音升調加速感
+
+                // 1. 低音根音與八度音 Bassline
+                const bassFreq = (stepInBar % 2 === 0 ? chord.root : chord.root * 2) * pitchBoost;
                 const bassOsc = audioCtx.createOscillator();
                 const bassGain = audioCtx.createGain();
-                bassOsc.type = 'sine';
-                bassOsc.frequency.setValueAtTime(bassFreq * 1.35, now);
-                bassOsc.frequency.exponentialRampToValueAtTime(bassFreq * 0.5, now + 0.14);
+                bassOsc.type = 'sawtooth';
+                bassOsc.frequency.setValueAtTime(bassFreq, now);
+                const bassFilter = audioCtx.createBiquadFilter();
+                bassFilter.type = 'lowpass';
+                bassFilter.frequency.setValueAtTime(isRush ? 520 : 360, now);
                 bassGain.gain.setValueAtTime(0.001, now);
-                bassGain.gain.linearRampToValueAtTime(isRush ? 0.16 : 0.11, now + 0.01);
-                bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-                bassOsc.connect(bassGain);
+                bassGain.gain.linearRampToValueAtTime(0.08, now + 0.015);
+                bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                bassOsc.connect(bassFilter);
+                bassFilter.connect(bassGain);
                 bassGain.connect(audioCtx.destination);
                 bassOsc.start(now);
-                bassOsc.stop(now + 0.18);
+                bassOsc.stop(now + 0.24);
 
-                // 2. 金色琶音 Synth Arp
-                const arpScale = isRush
-                    ? [523.25, 659.25, 783.99, 1046.5, 880.0, 1046.5, 1174.66, 1318.5]
-                    : [440.0, 523.25, 659.25, 783.99, 587.33, 659.25, 783.99, 880.0];
-                const arpFreq = arpScale[bgmStep % arpScale.length];
+                // 2. 每小節首拍加入銅管/弦樂和弦墊底 (Pad)
+                if (stepInBar === 0) {
+                    chord.arp.slice(0, 3).forEach((freq) => {
+                        const padOsc = audioCtx.createOscillator();
+                        const padGain = audioCtx.createGain();
+                        padOsc.type = 'sawtooth';
+                        padOsc.frequency.setValueAtTime(freq * pitchBoost, now);
+                        const padFilter = audioCtx.createBiquadFilter();
+                        padFilter.type = 'lowpass';
+                        padFilter.frequency.setValueAtTime(1100, now);
+                        padGain.gain.setValueAtTime(0.001, now);
+                        padGain.gain.linearRampToValueAtTime(0.025, now + 0.15);
+                        padGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+                        padOsc.connect(padFilter);
+                        padFilter.connect(padGain);
+                        padGain.connect(audioCtx.destination);
+                        padOsc.start(now);
+                        padOsc.stop(now + 1.3);
+                    });
+                }
+
+                // 3. 亮麗琶音 Lead (帶輕微濾波掃頻)
+                const arpFreq = chord.arp[stepInBar % chord.arp.length] * pitchBoost;
                 const arpOsc = audioCtx.createOscillator();
+                const arpFilter = audioCtx.createBiquadFilter();
                 const arpGain = audioCtx.createGain();
                 arpOsc.type = 'triangle';
                 arpOsc.frequency.setValueAtTime(arpFreq, now);
+                arpFilter.type = 'lowpass';
+                arpFilter.frequency.setValueAtTime(isRush ? 3600 : 2200, now);
                 arpGain.gain.setValueAtTime(0.001, now);
-                arpGain.gain.linearRampToValueAtTime(isRush ? 0.075 : 0.05, now + 0.015);
-                arpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-                arpOsc.connect(arpGain);
+                arpGain.gain.linearRampToValueAtTime(isRush ? 0.085 : 0.06, now + 0.015);
+                arpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                arpOsc.connect(arpFilter);
+                arpFilter.connect(arpGain);
                 arpGain.connect(audioCtx.destination);
                 arpOsc.start(now);
-                arpOsc.stop(now + 0.17);
+                arpOsc.stop(now + 0.18);
+
+                // 4. 現場感 Hi-Hat 節奏 (白噪音高通濾波)
+                if (bgmNoiseBuffer && (stepInBar % 2 === 1 || isRush)) {
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = bgmNoiseBuffer;
+                    const hpFilter = audioCtx.createBiquadFilter();
+                    hpFilter.type = 'highpass';
+                    hpFilter.frequency.setValueAtTime(6800, now);
+                    const hatGain = audioCtx.createGain();
+                    hatGain.gain.setValueAtTime(stepInBar % 4 === 2 ? 0.045 : 0.025, now);
+                    hatGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                    noise.connect(hpFilter);
+                    hpFilter.connect(hatGain);
+                    hatGain.connect(audioCtx.destination);
+                    noise.start(now);
+                    noise.stop(now + 0.06);
+                }
 
                 bgmStep++;
             } catch (e) {}
@@ -859,7 +984,7 @@
                     : roomState.duration;
                 const isRush = remainSec <= 5.0;
                 playBgmPulse(isRush);
-                const intervalMs = isRush ? 145 : 210;
+                const intervalMs = isRush ? 125 : 175;
                 bgmTimer = setTimeout(scheduleNext, intervalMs);
             };
             scheduleNext();
@@ -1372,6 +1497,13 @@
                     $('hostTimerDisplay').textContent = remainSec.toFixed(1);
                     $('playerTimerDisplay').textContent = remainSec.toFixed(1);
 
+                    // 賽程過半時觸發一次人聲加油與歡呼
+                    if (!cheerMidTriggered && remainSec <= roomState.duration * 0.5 && remainSec > 6.0) {
+                        cheerMidTriggered = true;
+                        CheerSFX.crowdRoar(1.2);
+                        CheerSFX.speak('賽程過半！大家加油，拼命狂點！');
+                    }
+
                     // 無論設定幾秒，最後 5 秒一律觸發紅金緊張脈衝與提示音
                     if (remainSec <= 5.0 && remainSec > 0) {
                         $('finalRushOverlay').classList.remove('hidden');
@@ -1379,6 +1511,9 @@
                         if (ceilSec !== lastRushSec) {
                             lastRushSec = ceilSec;
                             SFX.rushTick();
+                            if (ceilSec === 5) {
+                                CheerSFX.speak('最後五秒！衝刺！');
+                            }
                         }
                     }
 
@@ -1589,29 +1724,42 @@
                 const barEl = $(`bar_${i}`);
                 const iconEl = $(`icon_${i}`);
                 const scoreEl = $(`score_${i}`);
-                const seatBadgeEl = $(`seatBadge_${i}`);
                 const medalEl = $(`medal_${i}`);
+                const seatBadgeEl = $(`seatBadge_${i}`);
                 const laneEl = $(`lane_${i}`);
-                if (!barEl) continue;
+                if (!barEl || !medalEl) continue;
 
                 barEl.style.width = `${pct}%`;
                 barEl.className = `gold-progress-bar h-full rounded-full relative ${rank === 1 && data.score > 0 ? 'gold-progress-bar-leader' : ''}`;
-                iconEl.textContent = themeObj.icon;
-                iconEl.classList.toggle('racing-icon', isRacing && data.score > 0);
-                scoreEl.textContent = data.score.toLocaleString();
+                if (iconEl) {
+                    iconEl.textContent = themeObj.icon;
+                    iconEl.classList.toggle('racing-icon', isRacing && data.score > 0);
+                }
+                if (scoreEl) {
+                    scoreEl.textContent = data.score.toLocaleString();
+                }
 
                 if (seatBadgeEl) {
                     if (armedReleaseTable === i) {
-                        seatBadgeEl.textContent = '⚠️ 釋放?';
-                        seatBadgeEl.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-400 text-rose-200 font-black whitespace-nowrap cursor-pointer';
+                        seatBadgeEl.textContent = '⚠️ 再點釋放';
+                        seatBadgeEl.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-400 text-rose-200 font-bold whitespace-nowrap cursor-pointer transition-colors';
                     } else if (isOccupied) {
                         seatBadgeEl.textContent = '● 已就位';
-                        seatBadgeEl.title = isHostUnlocked ? '點擊兩下可強制釋放此桌座位' : '此桌代表已就位';
-                        seatBadgeEl.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold whitespace-nowrap hover:bg-emerald-500/30 cursor-pointer';
+                        seatBadgeEl.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-400/60 text-emerald-300 font-bold whitespace-nowrap cursor-pointer transition-colors';
                     } else {
                         seatBadgeEl.textContent = '○ 待加入';
-                        seatBadgeEl.title = '尚無代表選取此桌';
-                        seatBadgeEl.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700 text-slate-400 font-bold whitespace-nowrap default';
+                        seatBadgeEl.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700 text-slate-400 font-bold whitespace-nowrap transition-colors';
+                    }
+                }
+
+                // 領先桌次切換時觸發短暫歡呼與人聲播報 (冷卻 4.5 秒避免洗版)
+                if (isRacing && rank === 1 && data.score >= 25 && data.tableNum !== lastCheerLeaderTable) {
+                    const nowTs = Date.now();
+                    if (nowTs - lastCheerTime > 4500) {
+                        lastCheerLeaderTable = data.tableNum;
+                        lastCheerTime = nowTs;
+                        CheerSFX.crowdRoar(0.95);
+                        CheerSFX.speak(`第 ${data.tableNum} 桌衝上第一名！`);
                     }
                 }
 
@@ -1671,9 +1819,13 @@
             ensureAudio();
             const startTimestamp = Date.now() + 3200;
             const nextRound = (roomState.roundId || 1) + 1;
+            lastCheerLeaderTable = 0;
+            lastCheerTime = 0;
+            cheerMidTriggered = false;
 
             resetAggregatedTables(roomState.tableCount);
             renderHostTracks();
+            CheerSFX.speak('預備！三、二、一！');
 
             await pushHostConfig({
                 status: 'countdown',
@@ -2256,6 +2408,20 @@
                     startRaceBgm();
                 }
                 showToast(bgmEnabled ? '🎵 已開啟背景音樂' : '🎵 已關閉背景音樂');
+            });
+
+            // 人聲加油與歡呼聲獨立開關
+            $('hostCheerBtn').addEventListener('click', () => {
+                cheerEnabled = !cheerEnabled;
+                $('hostCheerBtn').textContent = cheerEnabled ? '📣 歡呼' : '📣 關歡呼';
+                $('hostCheerBtn').classList.toggle('opacity-60', !cheerEnabled);
+                if (!cheerEnabled && typeof window.speechSynthesis !== 'undefined') {
+                    try { window.speechSynthesis.cancel(); } catch (e) {}
+                } else if (cheerEnabled) {
+                    CheerSFX.crowdRoar(0.8);
+                    CheerSFX.speak('加油！');
+                }
+                showToast(cheerEnabled ? '📣 已開啟人聲加油與歡呼' : '📣 已關閉人聲加油與歡呼');
             });
 
             // 手機參戰端按鈕
