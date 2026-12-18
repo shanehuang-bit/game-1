@@ -856,10 +856,51 @@
         }
 
         const CheerSFX = {
+            lastFallbackTime: 0,
+            // 合成「加油！衝啊！」節奏吶喊聲（當瀏覽器 speechSynthesis 無法發聲時自動接手）
+            playSyntheticChant() {
+                if (!cheerEnabled || !soundEnabled || currentRole !== 'host') return;
+                const nowMs = Date.now();
+                if (nowMs - this.lastFallbackTime < 1400) return;
+                this.lastFallbackTime = nowMs;
+                try {
+                    ensureAudio();
+                    if (!audioCtx) return;
+                    const t0 = audioCtx.currentTime;
+                    // 三連拍加油吶喊（ formant 濾波模擬人聲共鳴 ）
+                    [0, 0.22, 0.44].forEach((offset, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const formant = audioCtx.createBiquadFilter();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        const baseFreq = idx === 2 ? 260 : 210;
+                        osc.frequency.setValueAtTime(baseFreq, t0 + offset);
+                        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, t0 + offset + 0.14);
+
+                        formant.type = 'bandpass';
+                        formant.frequency.setValueAtTime(idx === 2 ? 950 : 760, t0 + offset);
+                        formant.Q.setValueAtTime(2.6, t0 + offset);
+
+                        gain.gain.setValueAtTime(0.001, t0 + offset);
+                        gain.gain.linearRampToValueAtTime(0.16, t0 + offset + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t0 + offset + 0.2);
+
+                        osc.connect(formant);
+                        formant.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(t0 + offset);
+                        osc.stop(t0 + offset + 0.22);
+                    });
+                } catch (e) {}
+            },
             speak(text, rate = 1.12, pitch = 1.08, forceCancel = false) {
                 if (!cheerEnabled || !soundEnabled || currentRole !== 'host') return;
+                let triggeredSpeech = false;
                 try {
-                    if (typeof window.speechSynthesis === 'undefined') return;
+                    if (typeof window.speechSynthesis === 'undefined') {
+                        this.playSyntheticChant();
+                        return;
+                    }
                     const synth = window.speechSynthesis;
 
                     const enqueue = () => {
@@ -876,28 +917,46 @@
                             utter.pitch = pitch;
                             utter.volume = 1.0;
 
+                            let started = false;
+                            const startGuard = setTimeout(() => {
+                                if (!started) {
+                                    this.playSyntheticChant();
+                                }
+                            }, 900);
+
                             activeUtterances.push(utter);
                             const cleanup = () => {
+                                clearTimeout(startGuard);
                                 const idx = activeUtterances.indexOf(utter);
                                 if (idx !== -1) activeUtterances.splice(idx, 1);
                             };
+                            utter.onstart = () => {
+                                started = true;
+                            };
                             utter.onend = cleanup;
-                            utter.onerror = cleanup;
+                            utter.onerror = () => {
+                                cleanup();
+                                this.playSyntheticChant();
+                            };
 
                             if (synth.paused) synth.resume();
                             synth.speak(utter);
-                        } catch (e) {}
+                            triggeredSpeech = true;
+                        } catch (e) {
+                            this.playSyntheticChant();
+                        }
                     };
 
                     if (forceCancel && (synth.speaking || synth.pending)) {
                         synth.cancel();
                         setTimeout(enqueue, 160);
                     } else {
-                        // Chrome 長時間閒置後容易卡住 speaking 狀態，若超過 12 秒仍在排隊則清理
                         if (synth.paused) synth.resume();
                         enqueue();
                     }
-                } catch (e) {}
+                } catch (e) {
+                    if (!triggeredSpeech) this.playSyntheticChant();
+                }
             },
             crowdRoar(durationSec = 1.6) {
                 if (!cheerEnabled || !soundEnabled || currentRole !== 'host') return;
