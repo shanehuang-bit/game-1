@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>無敵王科技股份有限公司 — 桌際狂點・搖手機極限競速賽</title>
+    <!-- 輕量化 CDN：Tailwind CSS 與 QRCode.js -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- 系統字體優先，搭配極輕量等寬數字樣式，確保 4G/5G 擁擠網路瞬間開啟 -->
+    <style>
+        /* =====================================================================
+           奢華黑金視覺系統 (Obsidian Black #0A0A0C & Brushed Gold #D4AF37 -> #F3E5AB)
+           ===================================================================== */
+        :root {
+            --bg-obsidian: #0A0A0C;
+            --gold-light: #F3E5AB;
+            --gold-mid: #D4AF37;
+            --gold-deep: #9E7B22;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background: radial-gradient(circle at 50% 15%, #161822 0%, #0A0A0C 75%);
+            color: #f8fafc;
+            touch-action: manipulation; /* 消除手機雙擊縮放延遲 */
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        .mono-num {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 髮絲紋金屬漸層文字 */
+        .text-gold-metallic {
+            background: linear-gradient(180deg, #FFF7D6 0%, #F3E5AB 38%, #D4AF37 72%, #9E7B22 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(212, 175, 55, 0.35));
+        }
+
+        /* 奢華黑金卡片 */
+        .gold-card {
+            background: linear-gradient(145deg, rgba(22, 24, 34, 0.92), rgba(10, 10, 12, 0.96));
+            border: 1px solid rgba(212, 175, 55, 0.34);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(243, 229, 171, 0.14);
+        }
+
+        /* 奢華切角金框標籤 */
+        .ornate-badge {
+            position: relative;
+            background: linear-gradient(180deg, #1A1C26 0%, #0D0E14 100%);
+            border: 1.5px solid #D4AF37;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.25), inset 0 0 12px rgba(243, 229, 171, 0.14);
+            clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0% calc(100% - 10px), 0% 10px);
+        }
+
+        /* 髮絲金主按鈕 */
+        .btn-gold {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 48%, #9E7B22 100%);
+            color: #0A0A0C;
+            box-shadow: 0 4px 18px rgba(212, 175, 55, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+            transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-gold:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 6px 24px rgba(212, 175, 55, 0.5);
+        }
+        .btn-gold:active {
+            transform: scale(0.96);
+        }
+
+        /* 賽道進度條 */
+        .gold-progress-bar {
+            background: linear-gradient(90deg, #7A5C12 0%, #B88F24 40%, #D4AF37 75%, #F3E5AB 100%);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.55);
+            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .gold-progress-bar-leader {
+            background: linear-gradient(90deg, #B45309 0%, #F59E0B 35%, #F3E5AB 78%, #FFFFFF 100%);
+            box-shadow: 0 0 18px rgba(243, 229, 171, 0.85);
+        }
+
+        /* 最後 5 秒緊張紅金脈衝 */
+        @keyframes finalRushPulse {
+            0%, 100% { box-shadow: inset 0 0 35px rgba(220, 38, 38, 0.35), inset 0 0 12px rgba(212, 175, 55, 0.4); }
+            50% { box-shadow: inset 0 0 90px rgba(239, 68, 68, 0.72), inset 0 0 30px rgba(243, 229, 171, 0.7); }
+        }
+        .final-rush-active {
+            animation: finalRushPulse 0.55s ease-in-out infinite;
+        }
+
+        /* 手機端巨大幾何金鑽點擊鈕 */
+        .tap-medallion {
+            background: radial-gradient(circle at 35% 30%, #242736 0%, #11131C 68%, #0A0A0C 100%);
+            border: 4px solid #D4AF37;
+            box-shadow: 0 0 42px rgba(212, 175, 55, 0.35), inset 0 0 26px rgba(243, 229, 171, 0.18);
+            transition: transform 0.05s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.08s ease;
+        }
+        .tap-medallion.is-pressed {
+            transform: scale(0.92);
+            box-shadow: 0 0 68px rgba(243, 229, 171, 0.8), inset 0 0 42px rgba(212, 175, 55, 0.5);
+        }
+
+        /* 飄浮 +1 金色火花 */
+        @keyframes floatSpark {
+            0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.85); }
+            40%  { opacity: 1; transform: translate(-50%, -125%) scale(1.25); }
+            100% { opacity: 0; transform: translate(-50%, -220%) scale(0.95); }
+        }
+        .spark-pop {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-weight: 900;
+            animation: floatSpark 0.6s ease-out forwards;
+            text-shadow: 0 0 12px rgba(243, 229, 171, 0.9);
+        }
+
+        /* 倒數 3-2-1 動畫 */
+        @keyframes countdownPop {
+            0%   { transform: scale(2.1); opacity: 0; }
+            30%  { transform: scale(1.0); opacity: 1; }
+            85%  { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.85); opacity: 0; }
+        }
+        .animate-countdown {
+            animation: countdownPop 0.95s ease-out forwards;
+        }
+
+        /* 賽道圖示奔跑感 */
+        @keyframes iconGallop {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-2.5px) rotate(4deg); }
+        }
+        .racing-icon {
+            animation: iconGallop 0.28s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col relative">
+
+    <!-- 背景幾何金線與漂浮金粉 Canvas -->
+    <canvas id="bgConstellationCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+    <!-- 頒獎典禮金色紙花 Canvas -->
+    <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+    <!-- 最後 5 秒紅金脈衝層 -->
+    <div id="finalRushOverlay" class="hidden fixed inset-0 pointer-events-none z-30 final-rush-active"></div>
+
+    <!-- =======================================================================
+         全螢幕 3-2-1 倒數遮罩 (大螢幕與手機端共用)
+         ======================================================================= -->
+    <div id="countdownOverlay" class="hidden fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex flex-col items-center justify-center">
+        <div class="ornate-badge px-6 py-1.5 mb-6 text-amber-200 text-sm sm:text-base font-bold tracking-[0.25em]">
+            準備好你的手速與手機
+        </div>
+        <div id="countdownNumber" class="mono-num text-[9rem] sm:text-[13rem] font-black text-gold-metallic leading-none">
+            3
+        </div>
+        <p class="mt-4 text-amber-200/85 text-base sm:text-xl font-bold tracking-widest">瘋狂點擊螢幕 或 用力搖晃手機！</p>
+    </div>
+
+    <!-- =======================================================================
+         畫面 1：角色選擇大廳 (極簡奢華黑金，無獅子 Logo)
+         ======================================================================= -->
+    <div id="viewRoleSelect" class="relative z-10 flex-1 flex flex-col items-center justify-center p-5 max-w-2xl mx-auto w-full">
+        <!-- 幾何金鑽裝飾線條 -->
+        <div class="flex items-center justify-center gap-3 mb-5 w-full max-w-xs">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37] to-[#F3E5AB]"></div>
+            <div class="w-3 h-3 rotate-45 border-2 border-[#F3E5AB] bg-[#D4AF37]/30 shadow-[0_0_12px_#D4AF37]"></div>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-[#D4AF37] to-[#F3E5AB]"></div>
+        </div>
+
+        <!-- 公司與遊戲標題 -->
+        <h1 class="text-gold-metallic text-3xl sm:text-4xl font-black tracking-[0.18em] text-center mb-2">
+            無敵王科技股份有限公司
+        </h1>
+        <p class="text-[#F3E5AB]/90 text-base sm:text-xl font-bold tracking-[0.2em] text-center mb-7">
+            桌際狂點・搖手機極限競速賽
+        </p>
+
+        <!-- 房號與連線狀態列 -->
+        <div class="gold-card rounded-2xl p-4 w-full max-w-md mb-5 flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+                <span class="text-[11px] text-[#F3E5AB]/80 font-bold tracking-wider">活動房間代碼 (ROOM ID)</span>
+                <span id="syncModeBadge" class="text-[11px] text-emerald-400 font-medium mt-0.5">● 系統初始化中...</span>
+            </div>
+            <input id="roomCodeInput" type="text" value="VIP888" maxlength="12"
+                class="mono-num w-28 text-center uppercase font-extrabold text-[#F3E5AB] bg-black/60 border border-[#D4AF37]/50 rounded-xl px-3 py-2 text-base focus:outline-none focus:border-[#F3E5AB]">
+        </div>
+
+        <!-- 雙入口按鈕 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
+            <button id="enterHostBtn" type="button"
+                class="btn-gold rounded-2xl p-5 flex flex-col items-center justify-center gap-1.5 text-center">
+                <span class="text-3xl">🖥️</span>
+                <span class="text-lg font-black tracking-wider">大螢幕主控端 (投影用)</span>
+                <span class="text-xs font-bold opacity-80">自訂桌數與秒數・即時賽道</span>
+            </button>
+
+            <button id="enterPlayerBtn" type="button"
+                class="gold-card hover:border-[#F3E5AB] transition-all rounded-2xl p-5 flex flex-col items-center justify-center gap-1.5 text-center active:scale-95">
+                <span class="text-3xl">📱</span>
+                <span class="text-lg font-black text-[#F3E5AB] tracking-wider">手機參戰端 (選桌加入)</span>
+                <span class="text-xs text-[#F3E5AB]/70 font-medium">選擇桌號・狂點搖晃衝分</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         畫面 2：大螢幕主控端 (投影 16:9 零捲動動態縮放)
+         ======================================================================= -->
+    <div id="viewHost" class="hidden relative z-10 h-[100dvh] w-full flex flex-col p-2.5 sm:p-3.5 overflow-hidden">
+        <!-- 頂部主控列 -->
+        <header class="gold-card rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 shrink-0 mb-2">
+            <!-- 左側品牌 (極簡金鑽徽飾) -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-3 h-3 rotate-45 border-2 border-[#F3E5AB] bg-[#D4AF37]/30 shadow-[0_0_10px_#D4AF37] hidden md:block"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-gold-metallic font-black text-base sm:text-lg tracking-wider">無敵王科技股份有限公司</span>
+                        <span id="hostRoomBadge" class="mono-num text-[11px] px-2 py-0.5 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F3E5AB] font-bold">ROOM: VIP888</span>
+                        <span id="hostSyncIndicator" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">雲端同步</span>
+                    </div>
+                    <p class="text-[11px] text-[#F3E5AB]/75 font-bold tracking-widest">
+                        桌際狂點・搖手機極限競速賽 ｜ <span id="hostConfigSummary" class="mono-num text-[#F3E5AB]">12 桌 · 30 秒</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 中央巨型倒數計時器 -->
+            <div class="flex items-center gap-2.5 px-4 py-1 rounded-xl bg-black/65 border border-[#D4AF37]/45">
+                <span class="text-[11px] text-[#F3E5AB]/80 font-bold tracking-widest hidden sm:inline">剩餘時間</span>
+                <span id="hostTimerDisplay" class="mono-num text-3xl sm:text-4xl font-black text-gold-metallic leading-none">30.0</span>
+                <span class="text-xs font-bold text-[#D4AF37]">秒</span>
+            </div>
+
+            <!-- 右側控制按鈕群 -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <!-- 主題切換 -->
+                <select id="themeSelect" aria-label="賽道主題"
+                    class="bg-slate-900/90 border border-[#D4AF37]/45 text-[#F3E5AB] text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none">
+                    <option value="horse">🐎 駿馬奔騰</option>
+                    <option value="rocket">🚀 火箭升空</option>
+                    <option value="feast">🍲 狂吃年菜</option>
+                </select>
+
+                <!-- 賽局設定 (自訂桌數 / 秒數) -->
+                <button id="hostSettingsBtn" type="button"
+                    class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-[#D4AF37]/50 text-[#F3E5AB] text-xs font-bold flex items-center gap-1">
+                    <span>⚙️ 桌數/秒數</span>
+                </button>
+
+                <!-- 顯示 QR Code -->
+                <button id="hostQrBtn" type="button"
+                    class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-[#D4AF37]/50 text-[#F3E5AB] text-xs font-bold flex items-center gap-1">
+                    <span>📱 掃碼加入</span>
+                </button>
+
+                <!-- 模擬測試 Demo Mode -->
+                <button id="demoBotBtn" type="button"
+                    class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold flex items-center gap-1 transition-colors">
+                    <span id="demoBotDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    <span>模擬測試</span>
+                </button>
+
+                <!-- 開始競速 -->
+                <button id="hostStartBtn" type="button"
+                    class="btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-black tracking-wider">
+                    ▶ 開始競速
+                </button>
+
+                <!-- 重置 -->
+                <button id="hostResetBtn" type="button"
+                    class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/50 text-slate-300 hover:text-rose-200 text-xs font-bold">
+                    ↺
+                </button>
+
+                <!-- 音效開關 -->
+                <button id="hostSoundBtn" type="button" aria-label="切換音效"
+                    class="px-2.5 py-2 rounded-xl bg-slate-900/90 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-bold">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- 動態 N 桌即時賽道主舞台 (自動計算高度與欄位，2~24 桌皆不溢出) -->
+        <main id="raceTrackContainer" class="flex-1 grid gap-1.5 min-h-0">
+            <!-- JS 動態生成 1..N 條賽道 -->
+        </main>
+    </div>
+
+    <!-- =======================================================================
+         畫面 3：手機參戰端 (極輕量：僅監聽單一 room 文件，寫入個人 player 文件)
+         ======================================================================= -->
+    <div id="viewPlayer" class="hidden relative z-10 min-h-[100dvh] w-full max-w-md mx-auto flex flex-col p-4">
+        <!-- 手機頂部小標題 (無獅子 Logo) -->
+        <header class="flex items-center justify-between mb-3 shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rotate-45 border border-[#F3E5AB] bg-[#D4AF37]/40"></div>
+                <div>
+                    <div class="text-gold-metallic font-black text-sm tracking-wider">無敵王科技股份有限公司</div>
+                    <div id="playerRoomLabel" class="mono-num text-[10px] text-[#F3E5AB]/70">ROOM: VIP888</div>
+                </div>
+            </div>
+            <button id="playerSoundBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-bold">
+                🔊 音效
+            </button>
+        </header>
+
+        <!-- 子畫面 3A：動態 1..N 桌選桌畫面 -->
+        <section id="playerStepSelect" class="flex-1 flex flex-col justify-center">
+            <div class="text-center mb-4">
+                <div class="ornate-badge inline-block px-5 py-1 mb-2">
+                    <span class="text-gold-metallic text-xs font-black tracking-[0.25em]">請選擇桌號</span>
+                </div>
+                <p id="playerSelectHint" class="text-xs text-[#F3E5AB]/75">目前開放 第 1 桌 ～ 第 12 桌，同桌分數即時加總！</p>
+            </div>
+
+            <div id="tableSelectGrid" class="grid grid-cols-3 gap-2.5 mb-4 max-h-[65vh] overflow-y-auto pr-1">
+                <!-- JS 動態生成 第 1 桌 ~ 第 N 桌 -->
+            </div>
+        </section>
+
+        <!-- 子畫面 3B：等待大螢幕倒數 & 搖晃權限啟用 -->
+        <section id="playerStepLobby" class="hidden flex-1 flex flex-col items-center justify-center text-center gap-4">
+            <div class="ornate-badge px-7 py-2">
+                <span id="lobbyTableName" class="text-gold-metallic text-xl font-black tracking-widest">第 1 桌・榮耀戰隊</span>
+            </div>
+
+            <div class="gold-card rounded-3xl p-6 w-full flex flex-col items-center gap-3">
+                <div class="w-14 h-14 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/50 flex items-center justify-center text-2xl animate-pulse">
+                    ⏳
+                </div>
+                <h2 class="text-lg font-black text-[#F3E5AB]">等待大螢幕倒數開始...</h2>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    本局設定：<strong id="lobbyRaceMeta" class="text-[#F3E5AB]">12 桌・限時 30 秒</strong><br>
+                    倒數結束後，請<strong class="text-[#F3E5AB]">瘋狂點擊螢幕</strong>或<strong class="text-[#F3E5AB]">用力搖晃手機</strong>！
+                </p>
+            </div>
+
+            <!-- iOS 13+ / Android 搖晃手機權限啟用按鈕 -->
+            <button id="enableShakeBtn" type="button"
+                class="btn-gold w-full py-4 rounded-2xl font-black text-sm tracking-wider flex items-center justify-center gap-2">
+                <span>📳</span>
+                <span id="enableShakeText">啟用搖晃手機感測 (iOS/Android)</span>
+            </button>
+
+            <button id="switchTableBtn" type="button"
+                class="text-xs text-slate-400 hover:text-[#F3E5AB] underline py-2">
+                選錯了？點此更換桌號
+            </button>
+        </section>
+
+        <!-- 子畫面 3C：狂點與搖晃戰場 -->
+        <section id="playerStepArena" class="hidden flex-1 flex flex-col justify-between py-1">
+            <!-- 頂部即時儀表板 -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="gold-card rounded-2xl p-3 text-center">
+                    <div class="text-[11px] text-[#F3E5AB]/80 font-bold">剩餘時間</div>
+                    <div id="playerTimerDisplay" class="mono-num text-3xl font-black text-gold-metallic">30.0</div>
+                </div>
+                <div class="gold-card rounded-2xl p-3 text-center">
+                    <div class="text-[11px] text-[#F3E5AB]/80 font-bold">我的即時貢獻</div>
+                    <div id="playerPersonalScore" class="mono-num text-3xl font-black text-emerald-300">0</div>
+                </div>
+            </div>
+
+            <!-- 中央巨型幾何金鑽狂點按鈕 (無獅子 Logo) -->
+            <div class="flex-1 flex flex-col items-center justify-center my-3 relative">
+                <div id="comboBadge" class="mb-3 px-4 py-1 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#F3E5AB] text-xs font-black tracking-widest opacity-0 transition-opacity">
+                    🔥 COMBO x<span id="comboCount">0</span>
+                </div>
+
+                <button id="tapMedallionBtn" type="button"
+                    class="tap-medallion w-60 h-60 sm:w-64 sm:h-64 rounded-full flex flex-col items-center justify-center relative select-none touch-none">
+                    <!-- 幾何雙金鑽裝飾 SVG -->
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 pointer-events-none mb-1 drop-shadow-[0_0_14px_rgba(212,175,55,0.65)]">
+                        <defs>
+                            <linearGradient id="tapGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FFF7D6"/>
+                                <stop offset="50%" stop-color="#D4AF37"/>
+                                <stop offset="100%" stop-color="#9E7B22"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="26" y="26" width="68" height="68" rx="8" transform="rotate(45 60 60)" fill="none" stroke="url(#tapGoldGrad)" stroke-width="3"/>
+                        <rect x="36" y="36" width="48" height="48" rx="6" transform="rotate(45 60 60)" fill="url(#tapGoldGrad)" fill-opacity="0.18" stroke="url(#tapGoldGrad)" stroke-width="2"/>
+                        <polygon points="60,38 72,60 60,82 48,60" fill="url(#tapGoldGrad)"/>
+                    </svg>
+                    <span class="text-gold-metallic font-black text-xl tracking-[0.22em] pointer-events-none">狂點・搖晃</span>
+                </button>
+            </div>
+
+            <!-- 底部狀態列 -->
+            <div class="gold-card rounded-2xl px-4 py-3 flex items-center justify-between">
+                <span id="arenaTableBadge" class="text-xs font-black text-[#F3E5AB]">第 1 桌</span>
+                <span id="shakeStatusIndicator" class="text-[11px] text-slate-400">📳 搖晃未啟用</span>
+            </div>
+        </section>
+
+        <!-- 子畫面 3D：賽後個人結算 -->
+        <section id="playerStepResult" class="hidden flex-1 flex flex-col items-center justify-center text-center gap-4">
+            <div class="ornate-badge px-6 py-2">
+                <span class="text-gold-metallic font-black text-base tracking-[0.25em]">競速結束・感謝衝刺</span>
+            </div>
+
+            <div class="gold-card rounded-3xl p-6 w-full flex flex-col items-center gap-3">
+                <div class="text-5xl">🏆</div>
+                <h2 id="resultHeadline" class="text-xl font-black text-gold-metallic">第 1 桌衝刺完成！</h2>
+                <p class="text-xs text-[#F3E5AB]/80">最終總排名請看現場大螢幕頒獎典禮！</p>
+
+                <div class="grid grid-cols-2 gap-3 w-full mt-2">
+                    <div class="bg-black/50 border border-[#D4AF37]/30 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">我的總點擊/搖晃</div>
+                        <div id="summaryPersonalClicks" class="mono-num text-2xl font-black text-[#F3E5AB] mt-1">0</div>
+                    </div>
+                    <div class="bg-black/50 border border-[#D4AF37]/30 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">平均每秒手速 (CPS)</div>
+                        <div id="summaryPersonalCps" class="mono-num text-2xl font-black text-emerald-300 mt-1">0.0</div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-xs text-[#F3E5AB]/70">等待主持人按下「再來一局」即可直接開跑</p>
+        </section>
+    </div>
+
+    <!-- =======================================================================
+         彈窗 1：大螢幕賽局設定 (自訂桌數 2~24 / 自訂秒數 10~120)
+         ======================================================================= -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="gold-card rounded-3xl p-6 max-w-md w-full flex flex-col gap-5 relative">
+            <button id="settingsCloseBtn" type="button" class="absolute top-4 right-4 text-slate-400 hover:text-[#F3E5AB] text-xl font-bold px-2">✕</button>
+
+            <div class="text-center">
+                <div class="ornate-badge inline-block px-5 py-1 mb-1">
+                    <span class="text-gold-metallic text-sm font-black tracking-[0.2em]">賽局參數設定</span>
+                </div>
+                <p class="text-xs text-slate-400">修改後立即同步至全場手機端</p>
+            </div>
+
+            <!-- 自訂桌數 (2 ~ 24) -->
+            <div class="bg-black/45 border border-[#D4AF37]/30 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-sm font-black text-[#F3E5AB]">自訂桌數 (2 ～ 24 桌)</span>
+                    <div class="flex items-center gap-1.5">
+                        <button id="tableMinusBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#F3E5AB] font-black">-</button>
+                        <input id="settingTableInput" type="number" min="2" max="24" value="12"
+                            class="mono-num w-14 text-center text-base font-black text-white bg-black/70 border border-[#D4AF37]/50 rounded-lg py-1 focus:outline-none focus:border-[#F3E5AB]">
+                        <button id="tablePlusBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#F3E5AB] font-black">+</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-6 gap-1.5">
+                    <button type="button" data-preset-table="6" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">6 桌</button>
+                    <button type="button" data-preset-table="8" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">8 桌</button>
+                    <button type="button" data-preset-table="10" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">10 桌</button>
+                    <button type="button" data-preset-table="12" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">12 桌</button>
+                    <button type="button" data-preset-table="16" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">16 桌</button>
+                    <button type="button" data-preset-table="20" class="preset-table-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">20 桌</button>
+                </div>
+            </div>
+
+            <!-- 自訂比賽秒數 (10 ~ 120) -->
+            <div class="bg-black/45 border border-[#D4AF37]/30 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-sm font-black text-[#F3E5AB]">比賽秒數 (10 ～ 120 秒)</span>
+                    <div class="flex items-center gap-1.5">
+                        <button id="durMinusBtn" type="button" class="w-9 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#F3E5AB] font-black text-xs">-5s</button>
+                        <input id="settingDurInput" type="number" min="10" max="120" value="30"
+                            class="mono-num w-14 text-center text-base font-black text-white bg-black/70 border border-[#D4AF37]/50 rounded-lg py-1 focus:outline-none focus:border-[#F3E5AB]">
+                        <button id="durPlusBtn" type="button" class="w-9 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#F3E5AB] font-black text-xs">+5s</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" data-preset-dur="15" class="preset-dur-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">15 秒</button>
+                    <button type="button" data-preset-dur="30" class="preset-dur-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">30 秒</button>
+                    <button type="button" data-preset-dur="45" class="preset-dur-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">45 秒</button>
+                    <button type="button" data-preset-dur="60" class="preset-dur-btn py-1.5 rounded-lg bg-slate-900 border border-[#D4AF37]/30 hover:border-[#F3E5AB] text-xs font-bold text-[#F3E5AB]">60 秒</button>
+                </div>
+            </div>
+
+            <button id="settingsDoneBtn" type="button" class="btn-gold w-full py-3 rounded-xl font-black text-sm tracking-widest">
+                套用設定
+            </button>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         彈窗 2：大螢幕 QR Code 掃碼加入視窗
+         ======================================================================= -->
+    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="gold-card rounded-3xl p-6 sm:p-8 max-w-md w-full flex flex-col items-center relative">
+            <button id="qrCloseBtn" type="button" class="absolute top-4 right-4 text-slate-400 hover:text-[#F3E5AB] text-2xl font-bold px-2">✕</button>
+            <div class="ornate-badge px-5 py-1 mb-3">
+                <span class="text-gold-metallic text-sm font-black tracking-[0.2em]">掃碼立即參戰</span>
+            </div>
+            <h3 class="text-lg font-black text-[#F3E5AB] mb-1">全場請用手機掃描 QR Code</h3>
+            <p id="qrTableRangeHint" class="text-xs text-slate-400 mb-4">掃描後直接選擇自己的桌號（第 1 桌 ～ 第 12 桌）</p>
+
+            <div class="p-4 bg-white rounded-2xl shadow-inner mb-4 flex items-center justify-center min-h-[224px] min-w-[224px]">
+                <div id="qrcodeBox"></div>
+            </div>
+
+            <div class="w-full flex gap-2 mb-3">
+                <input id="qrUrlInput" type="text" readonly class="flex-1 bg-black/70 border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-xs text-[#F3E5AB] mono-num focus:outline-none">
+                <button id="copyQrUrlBtn" type="button" class="btn-gold px-4 py-2 rounded-xl text-xs font-black shrink-0">複製網址</button>
+            </div>
+            <button id="openTestPlayerBtn" type="button"
+                class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-[#D4AF37]/45 text-[#F3E5AB] text-xs font-bold transition-colors">
+                📱 直接開新視窗測試手機端
+            </button>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         彈窗 3：大螢幕頒獎典禮 (Top 3 Golden Podium + 完整排名)
+         ======================================================================= -->
+    <div id="podiumModal" class="hidden fixed inset-0 z-40 bg-black/88 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="gold-card rounded-3xl p-5 sm:p-7 max-w-4xl w-full flex flex-col items-center relative my-auto">
+            <div class="ornate-badge px-7 py-1.5 mb-2">
+                <span class="text-gold-metallic text-base sm:text-lg font-black tracking-[0.3em]">無敵王科技・榮耀頒獎典禮</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-[#F3E5AB] mb-5">🏆 桌際極限競速賽 最終排行榜 🏆</h2>
+
+            <!-- 前三名頒獎台 (亞軍 - 冠軍 - 季軍) -->
+            <div id="podiumTop3" class="grid grid-cols-3 items-end gap-3 sm:gap-5 w-full max-w-2xl mb-5"></div>
+
+            <!-- 其餘桌次完整榜單 -->
+            <div id="podiumRestGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 w-full mb-6 max-h-44 overflow-y-auto pr-1"></div>
+
+            <div class="flex items-center gap-3">
+                <button id="podiumPlayAgainBtn" type="button" class="btn-gold px-8 py-3 rounded-2xl font-black text-base tracking-widest">
+                    🔥 再來一局
+                </button>
+                <button id="podiumCloseBtn" type="button" class="px-5 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-sm hover:text-white">
+                    關閉視窗
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 輕量級 Toast 提示訊息 (取代 alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900/95 border border-[#D4AF37]/60 text-[#F3E5AB] text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+        提示訊息
+    </div>
+
+    <!-- =======================================================================
+         核心邏輯與高併發 Firebase Firestore 隔離同步引擎
+         ======================================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, doc, setDoc, updateDoc, onSnapshot,
+            collection, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /**
+         * =====================================================================
+         * 【GitHub Pages 部署設定區】
+         * 若將此檔案放上 GitHub Pages 進行百人跨裝置連線，
+         * 請至 Firebase Console 建立免費專案並將設定貼入下方 CUSTOM_FIREBASE_CONFIG。
+         * 若保留空白，網頁在 GitHub Pages 上仍可正常開啟並自動進入「單機展示模式」。
+         * =====================================================================
+         */
+        const CUSTOM_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBaqOHWjk4YFpzSiH5DWz7nH4UWK55cXOM",
+            authDomain: "phonehappy-939ad.firebaseapp.com",
+            projectId: "phonehappy-939ad",
+            storageBucket: "phonehappy-939ad.firebasestorage.app",
+            messagingSenderId: "256064447601",
+            appId: "1:256064447601:web:ad72d97bb7bf77d44aa7d0"
+        };
+
+        // --- 系統常數 ---
+        const MIN_TABLES = 2;
+        const MAX_TABLES = 24;
+        const MIN_DURATION = 10;
+        const MAX_DURATION = 120;
+        const WRITE_THROTTLE_MS = 800; // 800ms 批次寫入節流，大幅節省 100~300 人同時寫入額度
+
+        const THEMES = {
+            horse:  { name: '駿馬奔騰', icon: '🐎' },
+            rocket: { name: '火箭升空', icon: '🚀' },
+            feast:  { name: '狂吃年菜', icon: '🍲' }
+        };
+
+        // --- 全域狀態 ---
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'wudiwang-banquet-race';
+        let useCloudSync = false;
+
+        let currentRole = null; // 'host' | 'player'
+        let currentRoomId = 'VIP888';
+        let selectedTable = null;
+        let soundEnabled = true;
+
+        // 房間設定與狀態 (單一輕量文件，全場共用)
+        let roomState = {
+            status: 'waiting', // 'waiting' | 'countdown' | 'racing' | 'finished'
+            tableCount: 12,
+            duration: 30,
+            theme: 'horse',
+            startTime: 0,
+            roundId: 1
+        };
+
+        // 大螢幕聚合用的各桌總分與人數 (僅 Host 維護)
+        let aggregatedTables = {};
+        // 本地 Demo Mode 用的虛擬分數
+        let localDemoScores = {};
+
+        // 計時器與訂閱參照
+        let raceLoopId = null;
+        let demoBotEnabled = false;
+        let demoBotInterval = null;
+        let lastCountdownSec = -1;
+        let lastRushSec = -1;
+        let unsubRoom = null;
+        let unsubPlayers = null;
+
+        // 手機端點擊與 800ms 節流上傳狀態
+        let personalScore = 0;
+        let lastFlushedScore = 0;
+        let flushTimer = null;
+        let shakeEnabled = false;
+        let lastShakeTime = 0;
+        let comboCount = 0;
+        let comboResetTimer = null;
+
+        const $ = (id) => document.getElementById(id);
+
+        /**
+         * =====================================================================
+         * 1. Web Audio API 合成音效引擎 (零外部音檔載入)
+         * =====================================================================
+         */
+        let audioCtx = null;
+        function ensureAudio() {
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function playTone(freq, duration, type = 'sine', volume = 0.14, slideTo = null) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {}
+        }
+
+        const SFX = {
+            countdownBeep: () => playTone(660, 0.15, 'triangle', 0.2),
+            goHorn: () => {
+                playTone(523.25, 0.42, 'sawtooth', 0.14);
+                playTone(783.99, 0.42, 'triangle', 0.16);
+                playTone(1046.5, 0.5, 'sine', 0.16);
+            },
+            tap: () => playTone(480 + Math.random() * 180, 0.05, 'triangle', 0.09, 220),
+            rushTick: () => playTone(920, 0.08, 'square', 0.12),
+            fanfare: () => {
+                [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+                    setTimeout(() => playTone(f, 0.38, 'triangle', 0.16), idx * 85);
+                });
+            }
+        };
+
+        /**
+         * =====================================================================
+         * 2. 背景奢華金線星座與金色紙花 Canvas
+         * =====================================================================
+         */
+        function initBackgroundCanvas() {
+            const canvas = $('bgConstellationCanvas');
+            const ctx = canvas.getContext('2d');
+            let nodes = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const count = window.innerWidth < 640 ? 18 : 36;
+                nodes = Array.from({ length: count }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.24,
+                    vy: (Math.random() - 0.5) * 0.24,
+                    r: 1 + Math.random() * 1.8
+                }));
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < nodes.length; i++) {
+                    const n = nodes[i];
+                    n.x += n.vx;
+                    n.y += n.vy;
+                    if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+                    if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(243, 229, 171, 0.42)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const m = nodes[j];
+                        const dist = Math.hypot(n.x - m.x, n.y - m.y);
+                        if (dist < 145) {
+                            ctx.beginPath();
+                            ctx.moveTo(n.x, n.y);
+                            ctx.lineTo(m.x, m.y);
+                            ctx.strokeStyle = `rgba(212, 175, 55, ${(1 - dist / 145) * 0.13})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        let confettiParticles = [];
+        let confettiAnimId = null;
+        function launchGoldConfetti() {
+            const canvas = $('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#F3E5AB', '#D4AF37', '#9E7B22', '#FBBF24', '#FFFFFF'];
+            confettiParticles = Array.from({ length: 130 }, () => {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 5 + Math.random() * 11;
+                return {
+                    x: canvas.width / 2,
+                    y: canvas.height * 0.35,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 6,
+                    size: 5 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    rotV: (Math.random() - 0.5) * 14,
+                    alpha: 1
+                };
+            });
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            function loop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = 0;
+                for (const p of confettiParticles) {
+                    p.vx *= 0.985;
+                    p.vy = p.vy * 0.985 + 0.25;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.rotV;
+                    p.alpha -= 0.007;
+                    if (p.alpha > 0 && p.y < canvas.height + 30) {
+                        alive++;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                        ctx.restore();
+                    }
+                }
+                if (alive > 0) confettiAnimId = requestAnimationFrame(loop);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            loop();
+        }
+
+        /**
+         * =====================================================================
+         * 3. Firebase 初始化與高併發讀寫隔離 (支援預覽沙盒 & GitHub Pages)
+         * =====================================================================
+         */
+        async function initFirebase() {
+            let config = null;
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    config = JSON.parse(__firebase_config);
+                } else if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+                    config = CUSTOM_FIREBASE_CONFIG;
+                }
+
+                if (!config) throw new Error('No Firebase config provided');
+
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: 先完成 Auth 登入，再執行任何 Firestore 讀寫
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                useCloudSync = true;
+                $('syncModeBadge').textContent = '● 雲端高併發即時同步已就緒';
+                $('syncModeBadge').className = 'text-[11px] text-emerald-400 font-medium mt-0.5';
+                $('hostSyncIndicator').textContent = '雲端同步';
+            } catch (err) {
+                useCloudSync = false;
+                $('syncModeBadge').textContent = '● 單機展示模式 (支援模擬測試)';
+                $('syncModeBadge').className = 'text-[11px] text-amber-400 font-medium mt-0.5';
+                $('hostSyncIndicator').textContent = '單機展示模式';
+                $('hostSyncIndicator').className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold';
+                // 單機展示模式下預設開啟模擬測試，按下開始競速即可立即看到各桌狂飆
+                setDemoBotState(true, true);
+            }
+        }
+
+        // RULE 1: 嚴格路徑 /artifacts/{appId}/public/data/{collectionName}
+        function getRoomDocRef(roomId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'banquet_rooms', roomId);
+        }
+        function getPlayersColRef(roomId) {
+            return collection(db, 'artifacts', appId, 'public', 'data', `banquet_players_${roomId}`);
+        }
+        function getPlayerDocRef(roomId, playerId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', `banquet_players_${roomId}`, playerId);
+        }
+
+        // 初始化房間單一設定文件
+        async function ensureRoomDoc(roomId) {
+            if (!useCloudSync || !currentUser) return;
+            try {
+                await setDoc(getRoomDocRef(roomId), {
+                    status: roomState.status,
+                    tableCount: roomState.tableCount,
+                    duration: roomState.duration,
+                    theme: roomState.theme,
+                    startTime: roomState.startTime,
+                    roundId: roomState.roundId,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (e) {}
+        }
+
+        // 訂閱房間狀態 (Host 與 Player 皆只訂閱此「單一文件」)
+        function subscribeRoomState(roomId) {
+            if (unsubRoom) unsubRoom();
+            if (!useCloudSync || !currentUser) return;
+
+            unsubRoom = onSnapshot(getRoomDocRef(roomId), (snap) => {
+                if (snap.exists()) {
+                    handleRoomStateUpdate(snap.data());
+                }
+            }, (err) => {
+                console.error('Room snapshot error:', err);
+            });
+        }
+
+        // 僅 Host 訂閱 players 集合並於前端記憶體即時加總各桌分數 (RULE 2: 無複合查詢)
+        function subscribePlayersForHost(roomId) {
+            if (unsubPlayers) unsubPlayers();
+            if (!useCloudSync || !currentUser) return;
+
+            unsubPlayers = onSnapshot(getPlayersColRef(roomId), (snap) => {
+                const counts = {};
+                const scores = {};
+                for (let i = 1; i <= roomState.tableCount; i++) {
+                    counts[i] = 0;
+                    scores[i] = localDemoScores[i] || 0;
+                }
+
+                snap.forEach((docSnap) => {
+                    const p = docSnap.data();
+                    if (!p || !p.table) return;
+                    const t = Number(p.table);
+                    if (t >= 1 && t <= roomState.tableCount) {
+                        counts[t] = (counts[t] || 0) + 1;
+                        // 僅加總當前回合的分數
+                        if (p.roundId === roomState.roundId) {
+                            scores[t] = (scores[t] || 0) + (Number(p.score) || 0);
+                        }
+                    }
+                });
+
+                for (let i = 1; i <= roomState.tableCount; i++) {
+                    aggregatedTables[i] = { tableNum: i, score: scores[i] || 0, players: counts[i] || 0 };
+                }
+                renderHostTracks();
+            }, (err) => {
+                console.error('Players snapshot error:', err);
+            });
+        }
+
+        function resetAggregatedTables(n) {
+            aggregatedTables = {};
+            localDemoScores = {};
+            for (let i = 1; i <= n; i++) {
+                aggregatedTables[i] = { tableNum: i, score: 0, players: 0 };
+                localDemoScores[i] = 0;
+            }
+        }
+
+        /**
+         * =====================================================================
+         * 4. 狀態同步與計時迴圈 (Host & Player 共用)
+         * =====================================================================
+         */
+        function handleRoomStateUpdate(newState) {
+            const prevStatus = roomState.status;
+            const prevRound = roomState.roundId;
+            const prevTableCount = roomState.tableCount;
+            const prevDuration = roomState.duration;
+
+            roomState = { ...roomState, ...newState };
+            roomState.tableCount = Math.max(MIN_TABLES, Math.min(MAX_TABLES, Number(roomState.tableCount) || 12));
+            roomState.duration = Math.max(MIN_DURATION, Math.min(MAX_DURATION, Number(roomState.duration) || 30));
+
+            // 同步 UI 文字與下拉選單
+            if ($('themeSelect').value !== roomState.theme) $('themeSelect').value = roomState.theme;
+            $('hostConfigSummary').textContent = `${roomState.tableCount} 桌 · ${roomState.duration} 秒`;
+            $('playerSelectHint').textContent = `目前開放 第 1 桌 ～ 第 ${roomState.tableCount} 桌，同桌分數即時加總！`;
+            $('lobbyRaceMeta').textContent = `${roomState.tableCount} 桌 · 限時 ${roomState.duration} 秒`;
+
+            // 若桌數變更，動態重建賽道或手機選桌按鈕
+            if (roomState.tableCount !== prevTableCount) {
+                resetAggregatedTables(roomState.tableCount);
+                if (currentRole === 'host') {
+                    buildHostTrackDOM();
+                    renderHostTracks();
+                } else if (currentRole === 'player') {
+                    buildTableSelectGrid();
+                    if (selectedTable && selectedTable > roomState.tableCount) {
+                        selectedTable = null;
+                        showPlayerStep('select');
+                        showToast('⚠️ 主持人已調整桌數，請重新選擇桌號');
+                    }
+                }
+            }
+
+            // 若秒數變更且在等待中，立刻更新中央倒數計時器
+            if (roomState.status === 'waiting') {
+                $('hostTimerDisplay').textContent = roomState.duration.toFixed(1);
+                $('playerTimerDisplay').textContent = roomState.duration.toFixed(1);
+            }
+
+            // 新回合重置個人分數
+            if (roomState.roundId !== prevRound || roomState.status === 'waiting') {
+                personalScore = 0;
+                lastFlushedScore = 0;
+                comboCount = 0;
+                $('playerPersonalScore').textContent = '0';
+                $('podiumModal').classList.add('hidden');
+                $('finalRushOverlay').classList.add('hidden');
+            }
+
+            if (roomState.status === 'waiting') {
+                stopRaceLoop();
+                $('countdownOverlay').classList.add('hidden');
+                $('hostTimerDisplay').textContent = roomState.duration.toFixed(1);
+                if (currentRole === 'player' && selectedTable) showPlayerStep('lobby');
+            } else if (roomState.status === 'countdown' || roomState.status === 'racing') {
+                if (prevStatus !== 'countdown' && prevStatus !== 'racing' || roomState.roundId !== prevRound) {
+                    lastCountdownSec = -1;
+                    lastRushSec = -1;
+                    startRaceLoop();
+                }
+                if (currentRole === 'player' && selectedTable) showPlayerStep('arena');
+            } else if (roomState.status === 'finished') {
+                stopRaceLoop();
+                $('countdownOverlay').classList.add('hidden');
+                $('finalRushOverlay').classList.add('hidden');
+                $('hostTimerDisplay').textContent = '0.0';
+                if (currentRole === 'host') {
+                    showHostPodium();
+                } else if (currentRole === 'player' && selectedTable) {
+                    // 賽末最後一次強制上傳剩餘分數
+                    flushPlayerScore(true);
+                    showPlayerSummary();
+                }
+            }
+
+            if (currentRole === 'host') renderHostTracks();
+        }
+
+        function startRaceLoop() {
+            stopRaceLoop();
+            function tick() {
+                const now = Date.now();
+                const startTime = roomState.startTime || now;
+                const diffMs = now - startTime;
+
+                if (diffMs < 0) {
+                    // 3-2-1 倒數階段
+                    const secLeft = Math.ceil(Math.abs(diffMs) / 1000);
+                    $('countdownOverlay').classList.remove('hidden');
+                    if (secLeft !== lastCountdownSec) {
+                        lastCountdownSec = secLeft;
+                        const numEl = $('countdownNumber');
+                        numEl.textContent = secLeft;
+                        numEl.classList.remove('animate-countdown');
+                        void numEl.offsetWidth;
+                        numEl.classList.add('animate-countdown');
+                        SFX.countdownBeep();
+                    }
+                } else {
+                    // 正式競速階段
+                    if (lastCountdownSec !== 0) {
+                        lastCountdownSec = 0;
+                        const numEl = $('countdownNumber');
+                        numEl.textContent = 'GO!';
+                        numEl.classList.remove('animate-countdown');
+                        void numEl.offsetWidth;
+                        numEl.classList.add('animate-countdown');
+                        SFX.goHorn();
+                        setTimeout(() => {
+                            $('countdownOverlay').classList.add('hidden');
+                        }, 550);
+                        if (currentRole === 'host' && demoBotEnabled) startDemoBot();
+                    }
+
+                    const remainSec = Math.max(0, roomState.duration - diffMs / 1000);
+                    $('hostTimerDisplay').textContent = remainSec.toFixed(1);
+                    $('playerTimerDisplay').textContent = remainSec.toFixed(1);
+
+                    // 無論設定幾秒，最後 5 秒一律觸發紅金緊張脈衝與提示音
+                    if (remainSec <= 5.0 && remainSec > 0) {
+                        $('finalRushOverlay').classList.remove('hidden');
+                        const ceilSec = Math.ceil(remainSec);
+                        if (ceilSec !== lastRushSec) {
+                            lastRushSec = ceilSec;
+                            SFX.rushTick();
+                        }
+                    }
+
+                    // 時間歸零
+                    if (remainSec <= 0) {
+                        stopRaceLoop();
+                        if (currentRole === 'host') {
+                            finishRaceByHost();
+                        } else {
+                            flushPlayerScore(true);
+                            if (!useCloudSync) handleRoomStateUpdate({ status: 'finished' });
+                        }
+                        return;
+                    }
+                }
+                raceLoopId = requestAnimationFrame(tick);
+            }
+            raceLoopId = requestAnimationFrame(tick);
+        }
+
+        function stopRaceLoop() {
+            if (raceLoopId) {
+                cancelAnimationFrame(raceLoopId);
+                raceLoopId = null;
+            }
+            stopDemoBot();
+        }
+
+        /**
+         * =====================================================================
+         * 5. 大螢幕主控端邏輯 (動態縮放 2~24 條賽道)
+         * =====================================================================
+         */
+        function enterHostMode() {
+            currentRole = 'host';
+            $('viewRoleSelect').classList.add('hidden');
+            $('viewHost').classList.remove('hidden');
+            $('hostRoomBadge').textContent = `ROOM: ${currentRoomId}`;
+
+            resetAggregatedTables(roomState.tableCount);
+            buildHostTrackDOM();
+            renderHostTracks();
+
+            ensureRoomDoc(currentRoomId).then(() => {
+                subscribeRoomState(currentRoomId);
+                subscribePlayersForHost(currentRoomId);
+            });
+        }
+
+        function buildHostTrackDOM() {
+            const container = $('raceTrackContainer');
+            const n = roomState.tableCount;
+            container.innerHTML = '';
+
+            // 超過 12 桌自動切換為雙欄並排，確保 13~24 桌在 16:9 投影幕依然清晰不捲動
+            if (n > 12) {
+                const rows = Math.ceil(n / 2);
+                container.className = 'flex-1 grid grid-cols-2 gap-x-2.5 gap-y-1.5 min-h-0';
+                container.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+            } else {
+                container.className = 'flex-1 grid grid-cols-1 gap-1.5 min-h-0';
+                container.style.gridTemplateRows = `repeat(${n}, minmax(0, 1fr))`;
+            }
+
+            const compact = n > 12;
+            for (let i = 1; i <= n; i++) {
+                const row = document.createElement('div');
+                row.id = `lane_${i}`;
+                row.title = `點擊可手動為第 ${i} 桌加分測試`;
+                row.className = `gold-card rounded-xl ${compact ? 'px-2.5 gap-2' : 'px-3 gap-3'} flex items-center relative overflow-hidden cursor-pointer hover:border-[#F3E5AB]/70 transition-colors`;
+                row.innerHTML = `
+                    <div class="${compact ? 'w-14' : 'w-20'} shrink-0 flex items-center gap-1">
+                        <span id="medal_${i}" class="${compact ? 'text-xs' : 'text-sm'} w-5 text-center"></span>
+                        <span class="font-black ${compact ? 'text-xs' : 'text-sm'} text-[#F3E5AB] whitespace-nowrap">第 ${i} 桌</span>
+                    </div>
+                    <div class="w-10 shrink-0 text-[10px] text-slate-400 mono-num hidden sm:block">
+                        👥<span id="players_${i}">0</span>
+                    </div>
+                    <div class="flex-1 ${compact ? 'h-4' : 'h-5 sm:h-6'} bg-black/65 rounded-full border border-[#D4AF37]/25 relative overflow-visible flex items-center">
+                        <div id="bar_${i}" class="gold-progress-bar h-full rounded-full relative" style="width: 3%;">
+                            <span id="icon_${i}" class="absolute -right-2.5 top-1/2 -translate-y-1/2 ${compact ? 'text-base' : 'text-xl sm:text-2xl'} leading-none select-none">🐎</span>
+                        </div>
+                    </div>
+                    <div id="score_${i}" class="mono-num ${compact ? 'w-12 text-xs' : 'w-16 sm:w-20 text-sm sm:text-base'} text-right font-black text-gold-metallic shrink-0">
+                        0
+                    </div>
+                `;
+                // 大螢幕上可直接點擊任一桌賽道手動加分測試
+                row.addEventListener('click', () => {
+                    if (roomState.status === 'racing' || (roomState.status === 'countdown' && Date.now() >= roomState.startTime)) {
+                        localDemoScores[i] = (localDemoScores[i] || 0) + 5;
+                        if (!aggregatedTables[i]) aggregatedTables[i] = { tableNum: i, score: 0, players: 1 };
+                        aggregatedTables[i].score += 5;
+                        aggregatedTables[i].players = Math.max(1, aggregatedTables[i].players);
+                        SFX.tap();
+                        renderHostTracks();
+                    }
+                });
+                container.appendChild(row);
+            }
+        }
+
+        function getSortedRanking() {
+            const list = [];
+            for (let i = 1; i <= roomState.tableCount; i++) {
+                list.push(aggregatedTables[i] || { tableNum: i, score: 0, players: 0 });
+            }
+            return list.sort((a, b) => b.score - a.score || a.tableNum - b.tableNum);
+        }
+
+        function renderHostTracks() {
+            const ranked = getSortedRanking();
+            const leaderScore = Math.max(50, ranked[0]?.score || 50);
+            const themeObj = THEMES[roomState.theme] || THEMES.horse;
+            const isRacing = roomState.status === 'racing' || (roomState.status === 'countdown' && Date.now() >= roomState.startTime);
+
+            const rankMap = {};
+            ranked.forEach((t, idx) => { rankMap[t.tableNum] = idx + 1; });
+
+            for (let i = 1; i <= roomState.tableCount; i++) {
+                const data = aggregatedTables[i] || { tableNum: i, score: 0, players: 0 };
+                const rank = rankMap[i] || i;
+                const pct = Math.min(96, Math.max(3, (data.score / leaderScore) * 94));
+
+                const barEl = $(`bar_${i}`);
+                const iconEl = $(`icon_${i}`);
+                const scoreEl = $(`score_${i}`);
+                const playersEl = $(`players_${i}`);
+                const medalEl = $(`medal_${i}`);
+                const laneEl = $(`lane_${i}`);
+                if (!barEl) continue;
+
+                barEl.style.width = `${pct}%`;
+                barEl.className = `gold-progress-bar h-full rounded-full relative ${rank === 1 && data.score > 0 ? 'gold-progress-bar-leader' : ''}`;
+                iconEl.textContent = themeObj.icon;
+                iconEl.classList.toggle('racing-icon', isRacing && data.score > 0);
+                scoreEl.textContent = data.score.toLocaleString();
+                if (playersEl) playersEl.textContent = data.players;
+
+                if (data.score === 0) {
+                    medalEl.textContent = `#${i}`;
+                    medalEl.className = 'text-xs w-5 text-center text-slate-500 mono-num font-bold';
+                } else if (rank === 1) {
+                    medalEl.textContent = '👑';
+                    medalEl.className = 'text-sm w-5 text-center';
+                } else if (rank === 2) {
+                    medalEl.textContent = '🥈';
+                    medalEl.className = 'text-sm w-5 text-center';
+                } else if (rank === 3) {
+                    medalEl.textContent = '🥉';
+                    medalEl.className = 'text-sm w-5 text-center';
+                } else {
+                    medalEl.textContent = `#${rank}`;
+                    medalEl.className = 'text-xs w-5 text-center text-slate-400 mono-num font-bold';
+                }
+
+                if (laneEl) {
+                    laneEl.style.borderColor = (rank === 1 && data.score > 0) ? 'rgba(243, 229, 171, 0.85)' : 'rgba(212, 175, 55, 0.34)';
+                }
+            }
+        }
+
+        // 統一狀態更新入口：絕不提前覆寫 roomState，確保 handleRoomStateUpdate 能正確偵測變更並重繪 DOM
+        async function pushHostConfig(patch) {
+            handleRoomStateUpdate(patch);
+            if (useCloudSync && currentUser) {
+                await setDoc(getRoomDocRef(currentRoomId), {
+                    ...patch,
+                    updatedAt: serverTimestamp()
+                }, { merge: true }).catch(() => {});
+            }
+        }
+
+        function setDemoBotState(enabled, silent = false) {
+            demoBotEnabled = enabled;
+            $('demoBotDot').className = demoBotEnabled ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'w-2 h-2 rounded-full bg-slate-500';
+            $('demoBotBtn').classList.toggle('border-emerald-400', demoBotEnabled);
+            $('demoBotBtn').classList.toggle('text-emerald-300', demoBotEnabled);
+            if (!demoBotEnabled) {
+                stopDemoBot();
+            } else if (roomState.status === 'racing' || (roomState.status === 'countdown' && Date.now() >= roomState.startTime)) {
+                startDemoBot();
+            }
+            if (!silent) {
+                showToast(demoBotEnabled ? `🤖 已開啟 ${roomState.tableCount} 桌模擬測試` : '🤖 已關閉模擬測試');
+            }
+        }
+
+        async function startRaceByHost() {
+            ensureAudio();
+            const startTimestamp = Date.now() + 3200;
+            const nextRound = (roomState.roundId || 1) + 1;
+
+            resetAggregatedTables(roomState.tableCount);
+            renderHostTracks();
+
+            await pushHostConfig({
+                status: 'countdown',
+                startTime: startTimestamp,
+                roundId: nextRound
+            });
+        }
+
+        async function finishRaceByHost() {
+            await pushHostConfig({ status: 'finished' });
+        }
+
+        async function resetRaceByHost() {
+            stopRaceLoop();
+            resetAggregatedTables(roomState.tableCount);
+            renderHostTracks();
+            await pushHostConfig({
+                status: 'waiting',
+                startTime: 0,
+                roundId: (roomState.roundId || 1) + 1
+            });
+            showToast('↺ 已重置賽局，等待重新開跑');
+        }
+
+        function showHostPodium() {
+            const ranked = getSortedRanking();
+            const top3 = [ranked[1], ranked[0], ranked[2]].filter(Boolean);
+            const styles = [
+                { label: '🥈 亞軍', h: 'h-28 sm:h-36', border: 'border-slate-300/60', text: 'text-slate-200' },
+                { label: '👑 總冠軍', h: 'h-36 sm:h-44', border: 'border-[#F3E5AB]', text: 'text-gold-metallic' },
+                { label: '🥉 季軍', h: 'h-24 sm:h-32', border: 'border-[#9E7B22]', text: 'text-[#D4AF37]' }
+            ];
+
+            $('podiumTop3').innerHTML = top3.map((t, idx) => {
+                const st = top3.length === 2 ? styles[idx === 0 ? 1 : 0] : styles[idx];
+                return `
+                    <div class="flex flex-col items-center">
+                        <div class="text-sm sm:text-base font-black ${st.text} mb-1">${st.label}</div>
+                        <div class="w-full ${st.h} rounded-t-2xl bg-gradient-to-b from-[#D4AF37]/20 to-black/80 border-t-2 border-x ${st.border} flex flex-col items-center justify-center p-2 shadow-lg">
+                            <div class="text-lg sm:text-2xl font-black text-white">第 ${t.tableNum} 桌</div>
+                            <div class="mono-num text-base sm:text-xl font-black text-[#F3E5AB] mt-1">${t.score.toLocaleString()}</div>
+                            <div class="text-[10px] text-slate-400">總積分</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            $('podiumRestGrid').innerHTML = ranked.slice(3).map((t, idx) => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-black/50 border border-slate-800 text-xs">
+                    <span class="text-slate-400 font-bold">#${idx + 4} 第 ${t.tableNum} 桌</span>
+                    <span class="mono-num font-black text-[#F3E5AB]">${t.score.toLocaleString()}</span>
+                </div>
+            `).join('');
+
+            $('podiumModal').classList.remove('hidden');
+            SFX.fanfare();
+            launchGoldConfetti();
+        }
+
+        // Demo Mode：動態模擬目前設定的 N 桌在 T 秒內激烈競速
+        function startDemoBot() {
+            stopDemoBot();
+            demoBotInterval = setInterval(() => {
+                if (!demoBotEnabled) return;
+                for (let i = 1; i <= roomState.tableCount; i++) {
+                    const burst = Math.floor(Math.random() * 10) + 3;
+                    localDemoScores[i] = (localDemoScores[i] || 0) + burst;
+                    if (!aggregatedTables[i]) aggregatedTables[i] = { tableNum: i, score: 0, players: 0 };
+                    aggregatedTables[i].score += burst;
+                    aggregatedTables[i].players = Math.max(aggregatedTables[i].players, 6 + (i % 4));
+                }
+                renderHostTracks();
+            }, 320);
+        }
+        function stopDemoBot() {
+            if (demoBotInterval) {
+                clearInterval(demoBotInterval);
+                demoBotInterval = null;
+            }
+        }
+
+        /**
+         * =====================================================================
+         * 6. 手機參戰端邏輯 (零負擔：只訂閱 room，800ms 批次寫入個人 doc)
+         * =====================================================================
+         */
+        function enterPlayerMode() {
+            currentRole = 'player';
+            $('viewRoleSelect').classList.add('hidden');
+            $('viewPlayer').classList.remove('hidden');
+            $('playerRoomLabel').textContent = `ROOM: ${currentRoomId}`;
+
+            buildTableSelectGrid();
+            showPlayerStep('select');
+            // 僅訂閱單一房間文件，絕不訂閱 players 集合
+            subscribeRoomState(currentRoomId);
+        }
+
+        function showPlayerStep(step) {
+            ['Select', 'Lobby', 'Arena', 'Result'].forEach((s) => {
+                $(`playerStep${s}`).classList.toggle('hidden', s.toLowerCase() !== step);
+            });
+            if (step === 'arena') startFlushLoop();
+            else stopFlushLoop();
+        }
+
+        function buildTableSelectGrid() {
+            const grid = $('tableSelectGrid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= roomState.tableCount; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'gold-card hover:border-[#F3E5AB] active:scale-95 transition-all rounded-2xl py-4 px-2 flex flex-col items-center justify-center';
+                btn.innerHTML = `<span class="text-gold-metallic font-black text-base">第 ${i} 桌</span>`;
+                btn.addEventListener('click', () => selectTable(i));
+                grid.appendChild(btn);
+            }
+        }
+
+        async function selectTable(tableNum) {
+            ensureAudio();
+            selectedTable = tableNum;
+            $('lobbyTableName').textContent = `第 ${tableNum} 桌・榮耀戰隊`;
+            $('arenaTableBadge').textContent = `第 ${tableNum} 桌`;
+
+            // 立即寫入個人所屬桌號至 players/{uid}
+            if (useCloudSync && currentUser) {
+                setDoc(getPlayerDocRef(currentRoomId, currentUser.uid), {
+                    table: tableNum,
+                    score: personalScore,
+                    roundId: roomState.roundId,
+                    updatedAt: serverTimestamp()
+                }, { merge: true }).catch(() => {});
+            }
+
+            if (roomState.status === 'racing' || roomState.status === 'countdown') {
+                showPlayerStep('arena');
+            } else {
+                showPlayerStep('lobby');
+            }
+        }
+
+        function triggerPlayerPoint(clientX, clientY, isShake = false) {
+            if (roomState.status !== 'racing' && !(roomState.status === 'countdown' && Date.now() >= roomState.startTime)) {
+                return;
+            }
+            personalScore += 1;
+            comboCount += 1;
+
+            // 60fps 本地即時 UI 回饋
+            $('playerPersonalScore').textContent = personalScore;
+            $('comboCount').textContent = comboCount;
+            $('comboBadge').classList.remove('opacity-0');
+            clearTimeout(comboResetTimer);
+            comboResetTimer = setTimeout(() => {
+                comboCount = 0;
+                $('comboBadge').classList.add('opacity-0');
+            }, 900);
+
+            if (navigator.vibrate) navigator.vibrate(10);
+            SFX.tap();
+
+            const spark = document.createElement('div');
+            spark.className = 'spark-pop text-gold-metallic text-2xl';
+            spark.textContent = isShake ? '⚡+1' : '+1';
+            spark.style.left = `${clientX}px`;
+            spark.style.top = `${clientY}px`;
+            document.body.appendChild(spark);
+            setTimeout(() => spark.remove(), 600);
+        }
+
+        // 每 800ms 批次寫入一次個人文件，大幅降低 Firestore 寫入次數
+        function flushPlayerScore(force = false) {
+            if (!useCloudSync || !currentUser || !selectedTable) return;
+            if (!force && personalScore === lastFlushedScore) return;
+            lastFlushedScore = personalScore;
+            setDoc(getPlayerDocRef(currentRoomId, currentUser.uid), {
+                table: selectedTable,
+                score: personalScore,
+                roundId: roomState.roundId,
+                updatedAt: serverTimestamp()
+            }, { merge: true }).catch(() => {});
+        }
+
+        function startFlushLoop() {
+            stopFlushLoop();
+            flushTimer = setInterval(() => flushPlayerScore(false), WRITE_THROTTLE_MS);
+        }
+        function stopFlushLoop() {
+            if (flushTimer) {
+                clearInterval(flushTimer);
+                flushTimer = null;
+            }
+        }
+
+        async function requestShakePermission() {
+            try {
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    const perm = await DeviceMotionEvent.requestPermission();
+                    if (perm !== 'granted') {
+                        showToast('⚠️ 未授權動作感測，仍可直接狂點螢幕！');
+                        return;
+                    }
+                }
+                if (!shakeEnabled) {
+                    shakeEnabled = true;
+                    window.addEventListener('devicemotion', handleDeviceMotion);
+                }
+                $('enableShakeText').textContent = '✅ 搖晃感測已啟用！';
+                $('shakeStatusIndicator').textContent = '📳 搖晃感測已啟用';
+                $('shakeStatusIndicator').className = 'text-[11px] text-emerald-400 font-bold';
+                showToast('📳 搖晃手機感測已開啟！');
+            } catch (e) {
+                showToast('⚠️ 此裝置不支援搖晃感測，請直接狂點螢幕');
+            }
+        }
+
+        function handleDeviceMotion(event) {
+            const acc = event.accelerationIncludingGravity || event.acceleration;
+            if (!acc) return;
+            const total = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+            const now = Date.now();
+            if (total > 26 && now - lastShakeTime > 120) {
+                lastShakeTime = now;
+                const rect = $('tapMedallionBtn').getBoundingClientRect();
+                triggerPlayerPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+            }
+        }
+
+        function showPlayerSummary() {
+            const cps = (personalScore / Math.max(1, roomState.duration)).toFixed(1);
+            $('resultHeadline').textContent = `第 ${selectedTable} 桌衝刺完成！`;
+            $('summaryPersonalClicks').textContent = personalScore.toLocaleString();
+            $('summaryPersonalCps').textContent = cps;
+            showPlayerStep('result');
+            SFX.fanfare();
+            launchGoldConfetti();
+        }
+
+        /**
+         * =====================================================================
+         * 7. 工具函式與設定彈窗控制
+         * =====================================================================
+         */
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = $('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-3');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-3');
+            }, 2200);
+        }
+
+        function copyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('✅ 已複製參戰網址！');
+            } catch (e) {
+                showToast('⚠️ 複製失敗，請手動選取網址');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function openQrModal() {
+            const baseUrl = window.location.href.split('?')[0];
+            const joinUrl = `${baseUrl}?role=player&room=${encodeURIComponent(currentRoomId)}`;
+            $('qrUrlInput').value = joinUrl;
+            $('qrTableRangeHint').textContent = `掃描後直接選擇自己的桌號（第 1 桌 ～ 第 ${roomState.tableCount} 桌）`;
+            const box = $('qrcodeBox');
+            box.innerHTML = '';
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(box, {
+                        text: joinUrl,
+                        width: 200,
+                        height: 200,
+                        colorDark: '#0A0A0C',
+                        colorLight: '#FFFFFF',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                }
+            } catch (e) {
+                box.innerHTML = '<p class="text-xs text-slate-600 text-center">請直接複製下方網址分享</p>';
+            }
+            $('qrModal').classList.remove('hidden');
+        }
+
+        // 設定彈窗同步邏輯
+        let draftTables = 12;
+        let draftDuration = 30;
+        function syncSettingsInputs() {
+            $('settingTableInput').value = draftTables;
+            $('settingDurInput').value = draftDuration;
+        }
+        function openSettingsModal() {
+            draftTables = roomState.tableCount;
+            draftDuration = roomState.duration;
+            syncSettingsInputs();
+            $('settingsModal').classList.remove('hidden');
+        }
+
+        async function applySettings() {
+            const parsedTables = parseInt($('settingTableInput').value, 10);
+            const parsedDur = parseInt($('settingDurInput').value, 10);
+            draftTables = Math.max(MIN_TABLES, Math.min(MAX_TABLES, isNaN(parsedTables) ? roomState.tableCount : parsedTables));
+            draftDuration = Math.max(MIN_DURATION, Math.min(MAX_DURATION, isNaN(parsedDur) ? roomState.duration : parsedDur));
+
+            $('settingsModal').classList.add('hidden');
+            await pushHostConfig({
+                tableCount: draftTables,
+                duration: draftDuration
+            });
+            showToast(`✅ 已套用：${draftTables} 桌 · ${draftDuration} 秒`);
+        }
+
+        /**
+         * =====================================================================
+         * 8. 事件綁定與初始化入口
+         * =====================================================================
+         */
+        function bindEvents() {
+            $('enterHostBtn').addEventListener('click', () => {
+                currentRoomId = ($('roomCodeInput').value || 'VIP888').trim().toUpperCase();
+                enterHostMode();
+            });
+            $('enterPlayerBtn').addEventListener('click', () => {
+                currentRoomId = ($('roomCodeInput').value || 'VIP888').trim().toUpperCase();
+                enterPlayerMode();
+            });
+
+            // 主題切換
+            $('themeSelect').addEventListener('change', (e) => {
+                pushHostConfig({ theme: e.target.value });
+            });
+
+            // 設定彈窗
+            $('hostSettingsBtn').addEventListener('click', openSettingsModal);
+            $('settingsCloseBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+            $('settingsDoneBtn').addEventListener('click', applySettings);
+            $('tableMinusBtn').addEventListener('click', () => {
+                draftTables = Math.max(MIN_TABLES, (parseInt($('settingTableInput').value, 10) || draftTables) - 1);
+                syncSettingsInputs();
+            });
+            $('tablePlusBtn').addEventListener('click', () => {
+                draftTables = Math.min(MAX_TABLES, (parseInt($('settingTableInput').value, 10) || draftTables) + 1);
+                syncSettingsInputs();
+            });
+            document.querySelectorAll('.preset-table-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    draftTables = Number(btn.dataset.presetTable);
+                    syncSettingsInputs();
+                });
+            });
+            $('durMinusBtn').addEventListener('click', () => {
+                draftDuration = Math.max(MIN_DURATION, (parseInt($('settingDurInput').value, 10) || draftDuration) - 5);
+                syncSettingsInputs();
+            });
+            $('durPlusBtn').addEventListener('click', () => {
+                draftDuration = Math.min(MAX_DURATION, (parseInt($('settingDurInput').value, 10) || draftDuration) + 5);
+                syncSettingsInputs();
+            });
+            document.querySelectorAll('.preset-dur-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    draftDuration = Number(btn.dataset.presetDur);
+                    syncSettingsInputs();
+                });
+            });
+
+            // QR Code 彈窗
+            $('hostQrBtn').addEventListener('click', openQrModal);
+            $('qrCloseBtn').addEventListener('click', () => $('qrModal').classList.add('hidden'));
+            $('qrModal').addEventListener('click', (e) => { if (e.target === $('qrModal')) $('qrModal').classList.add('hidden'); });
+            $('copyQrUrlBtn').addEventListener('click', () => copyText($('qrUrlInput').value));
+            $('openTestPlayerBtn').addEventListener('click', () => {
+                window.open($('qrUrlInput').value, '_blank', 'noopener,noreferrer');
+            });
+
+            // 模擬測試開關
+            $('demoBotBtn').addEventListener('click', () => {
+                setDemoBotState(!demoBotEnabled, false);
+            });
+
+            // 開始 / 重置 / 頒獎台
+            $('hostStartBtn').addEventListener('click', startRaceByHost);
+            $('hostResetBtn').addEventListener('click', resetRaceByHost);
+            $('podiumPlayAgainBtn').addEventListener('click', () => {
+                $('podiumModal').classList.add('hidden');
+                startRaceByHost();
+            });
+            $('podiumCloseBtn').addEventListener('click', () => $('podiumModal').classList.add('hidden'));
+
+            // 音效開關
+            const toggleSound = () => {
+                soundEnabled = !soundEnabled;
+                $('hostSoundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+                $('playerSoundBtn').textContent = soundEnabled ? '🔊 音效' : '🔇 靜音';
+                showToast(soundEnabled ? '🔊 已開啟音效' : '🔇 已靜音');
+            };
+            $('hostSoundBtn').addEventListener('click', toggleSound);
+            $('playerSoundBtn').addEventListener('click', toggleSound);
+
+            // 手機參戰端按鈕
+            $('enableShakeBtn').addEventListener('click', requestShakePermission);
+            $('switchTableBtn').addEventListener('click', () => showPlayerStep('select'));
+
+            const tapBtn = $('tapMedallionBtn');
+            tapBtn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                tapBtn.classList.add('is-pressed');
+                triggerPlayerPoint(e.clientX, e.clientY, false);
+            });
+            const releaseTap = () => tapBtn.classList.remove('is-pressed');
+            tapBtn.addEventListener('pointerup', releaseTap);
+            tapBtn.addEventListener('pointercancel', releaseTap);
+            tapBtn.addEventListener('pointerleave', releaseTap);
+        }
+
+        window.onload = async function () {
+            initBackgroundCanvas();
+            bindEvents();
+            await initFirebase();
+
+            // 自動偵測 QR Code 參數 (?mode=player&room=VIP888)
+            const params = new URLSearchParams(window.location.search);
+            const urlMode = params.get('mode') || params.get('role');
+            const urlRoom = params.get('room');
+            if (urlRoom) {
+                currentRoomId = urlRoom.trim().toUpperCase();
+                $('roomCodeInput').value = currentRoomId;
+            }
+            if (urlMode === 'player') {
+                enterPlayerMode();
+            } else if (urlMode === 'host') {
+                enterHostMode();
+            }
+        };
+    </script>
+</body>
+</html>
